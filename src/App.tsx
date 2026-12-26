@@ -3,7 +3,7 @@ import { flushSync } from 'react-dom';
 import {
   IconAlertCircle,
   IconCards,
-  IconCheck,
+  IconCloud,
   IconDatabase,
   IconDeviceLaptop,
   IconEdit,
@@ -931,9 +931,9 @@ export default function App() {
                   {driveSyncStatus === 'synced' && (
                     <span
                       aria-hidden="true"
-                      className="absolute -top-1.5 -right-1.5 w-3.5 h-3.5 rounded-full bg-emerald-600 text-white ring-2 ring-[var(--surface)] inline-flex items-center justify-center"
+                      className="absolute -top-1.5 -right-1.5 w-4 h-4 rounded-full bg-emerald-600 text-white ring-2 ring-[var(--surface)] inline-flex items-center justify-center"
                     >
-                      <IconCheck className="w-2.5 h-2.5" stroke={3} />
+                      <IconCloud className="w-2.5 h-2.5" stroke={2.25} />
                     </span>
                   )}
                   {driveSyncStatus === 'idle' && (
