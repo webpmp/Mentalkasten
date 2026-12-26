@@ -54,10 +54,18 @@ Available in **Quick Capture**, **Note Cards**, and the **Workbench**:
 - **Opt-In ID Migration:** Switching formats lets you keep existing IDs untouched or atomically renumber existing cards and rewrite all `[[wiki-links]]` and connections.
 - **Global Tag Manager:** View all tags with note counts, search, rename (with automatic deduplication/merging), or delete across the entire vault.
 
-### 5. Print & Backup
-- **Hard-Copy Index Cards:** Print crisp black-and-white **3×5"**, **4×6"**, or **US Letter / A4 (2×2 cut-out)** sheets with **Landscape** orientation by default, optional crop marks, sketches, links, and tags.
-- **Backup & Restore:** Export dated `.json` backups (easily saved to **iCloud Drive**, **Google Drive**, or local Files on iPadOS/iOS), restore with safe **Replace** vs. **Merge** previews, or export plain `.md` files in a `.zip`.
-- **Themes:** Switch between **Warm Archival**, **Monochrome**, and **Coastal Muted** palettes.
+### 5. Backup & Restore
+- **Google Drive Sync (Recommended):** Back up and restore directly inside your own Google Drive using client-side OAuth 2.0 (`drive.file` scope). MentalKasten automatically creates two organized subfolders:
+  - `MentalKasten/Notes/` for daily JSON snapshots (`mentalkasten-notes-YYYY-MM-DD.json`).
+  - `MentalKasten/Markdown/` for optional Markdown archives (`mentalkasten-markdown-YYYY-MM-DD.zip`).
+- **Auto-Save & Status Badge:** Optional session-based auto-save debounces JSON updates to Google Drive while you stay connected in the current tab (the access token stays in memory only and is never stored in `localStorage`). A compact corner badge on the header's **Archive & Data** icon shows syncing, synced, or reconnect status.
+- **Multi-Snapshot Restore:** Choose from your last 5 Drive backups (including legacy `mentalkasten-backup.json` files) with a preview of the timestamp, filename, card count, and Workbench draft status before overwriting local data.
+- **Local Files:** Export/import `.json` backups (for iCloud Drive, local Files, or offline storage) or download plain `.md` files in a `.zip` archive anytime.
+- **Self-Hosting Setup:** See [GOOGLE_DRIVE_SETUP.md](./GOOGLE_DRIVE_SETUP.md) for instructions on creating your own Google Cloud OAuth Client ID.
+
+### 6. Print & Themes
+- **Hard-Copy Index Cards:** Print crisp black-and-white 3×5", 4×6", or US Letter / A4 (2×2 cut-out) sheets with Landscape orientation by default, optional crop marks, sketches, links, and tags.
+- **Themes:** Switch between Warm Archival, Monochrome, and Coastal Muted palettes.
 
 ## Tech Stack
 
@@ -86,4 +94,8 @@ Contributions, bug reports, and UI/UX refinements are welcome. Feel free to open
 ## License
 
 This project is licensed under the [MIT License](LICENSE).
+
+## Further Reading
+
+MentalKasten is inspired by the Zettelkasten slip box method popularized by Niklas Luhmann. To learn more about the workflow and principles behind it, read [How to Take Smart Notes: One Simple Technique to Boost Writing, Learning and Thinking](https://link.amazon/B00WF4HdJ).
 

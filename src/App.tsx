@@ -1,10 +1,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import {
+  IconAlertCircle,
   IconCards,
+  IconCheck,
   IconDatabase,
   IconEdit,
   IconHelp,
+  IconLoader2,
   IconPrinter,
   IconSearch,
   IconSettings,
@@ -22,11 +25,20 @@ import { SlipBoxView } from './components/SlipBoxView';
 import { WorkbenchView } from './components/WorkbenchView';
 import {
   createDefaultState,
+  exportWorkspaceJson,
   loadPersistedState,
   ParsedWorkspaceBackup,
+  saveLastBackupAt,
   savePersistedState,
 } from './lib/storage';
 import { applyAndSaveTheme, loadSavedTheme, ThemeId } from './lib/theme';
+import {
+  DriveSyncStatus,
+  getAccessToken,
+  hasValidAccessToken,
+  isGoogleDriveConfigured,
+  uploadBackup,
+} from './utils/googleDrive';
 import {
   formatCardIdFormatLabel,
   generateNoteId,
@@ -96,6 +108,150 @@ export default function App() {
       return false;
     }
   });
+
+  // Google Drive auto-save preference (only the boolean flag is persisted; never the OAuth token)
+  const [autoSaveToDrive, setAutoSaveToDrive] = useState<boolean>(() => {
+    if (typeof window === 'undefined') return false;
+    try {
+      return window.localStorage.getItem('mentalkasten_auto_save_drive_v1') === 'true';
+    } catch {
+      return false;
+    }
+  });
+  const [driveSyncStatus, setDriveSyncStatus] = useState<DriveSyncStatus>('idle');
+  const [driveSyncMessage, setDriveSyncMessage] = useState<string | null>(null);
+  const autoSaveTimerRef = useRef<number | null>(null);
+  const isInitialAutoSaveMountRef = useRef(true);
+
+  const performDriveAutoBackup = useCallback(async () => {
+    if (!isGoogleDriveConfigured()) return;
+    if (!hasValidAccessToken()) {
+      setDriveSyncStatus('error');
+      setDriveSyncMessage('Reconnect Google Drive to resume auto-save.');
+      return;
+    }
+    setDriveSyncStatus('syncing');
+    setDriveSyncMessage(null);
+    try {
+      const token = await getAccessToken();
+      const serialized = exportWorkspaceJson({
+        notes: state.notes,
+        draft: state.draft,
+        noteOrder: state.noteOrder,
+        settings: state.settings,
+        theme: activeTheme,
+      });
+      await uploadBackup(token, serialized);
+      saveLastBackupAt();
+      setDriveSyncStatus('synced');
+      setDriveSyncMessage(null);
+    } catch (err) {
+      setDriveSyncStatus('error');
+      setDriveSyncMessage(
+        err instanceof Error
+          ? err.message
+          : 'Auto-save to Google Drive failed. Reconnect to resume.'
+      );
+    }
+  }, [state.notes, state.draft, state.noteOrder, state.settings, activeTheme]);
+
+  useEffect(() => {
+    if (isInitialAutoSaveMountRef.current) {
+      isInitialAutoSaveMountRef.current = false;
+      return;
+    }
+    if (!autoSaveToDrive) return;
+
+    if (autoSaveTimerRef.current !== null) {
+      window.clearTimeout(autoSaveTimerRef.current);
+    }
+    autoSaveTimerRef.current = window.setTimeout(() => {
+      autoSaveTimerRef.current = null;
+      void performDriveAutoBackup();
+    }, 20000);
+
+    return () => {
+      if (autoSaveTimerRef.current !== null) {
+        window.clearTimeout(autoSaveTimerRef.current);
+        autoSaveTimerRef.current = null;
+      }
+    };
+  }, [
+    autoSaveToDrive,
+    state.notes,
+    state.noteOrder,
+    state.draft,
+    state.settings,
+    activeTheme,
+    performDriveAutoBackup,
+  ]);
+
+  const handleToggleAutoSaveToDrive = useCallback(
+    async (next: boolean) => {
+      setAutoSaveToDrive(next);
+      try {
+        window.localStorage.setItem(
+          'mentalkasten_auto_save_drive_v1',
+          String(next)
+        );
+      } catch {
+        // Ignore storage errors
+      }
+
+      if (autoSaveTimerRef.current !== null) {
+        window.clearTimeout(autoSaveTimerRef.current);
+        autoSaveTimerRef.current = null;
+      }
+
+      if (!next) {
+        setDriveSyncStatus('idle');
+        setDriveSyncMessage(null);
+        return;
+      }
+
+      if (!isGoogleDriveConfigured()) {
+        setDriveSyncStatus('error');
+        setDriveSyncMessage(
+          'Google Drive Client ID (VITE_GOOGLE_CLIENT_ID) is required.'
+        );
+        return;
+      }
+
+      setDriveSyncStatus('syncing');
+      setDriveSyncMessage(null);
+      try {
+        const token = await getAccessToken();
+        const serialized = exportWorkspaceJson({
+          notes: state.notes,
+          draft: state.draft,
+          noteOrder: state.noteOrder,
+          settings: state.settings,
+          theme: activeTheme,
+        });
+        await uploadBackup(token, serialized);
+        saveLastBackupAt();
+        setDriveSyncStatus('synced');
+        setDriveSyncMessage(null);
+      } catch (err) {
+        setDriveSyncStatus('error');
+        setDriveSyncMessage(
+          err instanceof Error
+            ? err.message
+            : 'Could not connect to Google Drive for auto-save.'
+        );
+      }
+    },
+    [state.notes, state.draft, state.noteOrder, state.settings, activeTheme]
+  );
+
+  const archiveButtonAriaLabel =
+    driveSyncStatus === 'syncing'
+      ? 'Archive & Data (Saving to Google Drive)'
+      : driveSyncStatus === 'synced'
+        ? 'Archive & Data (Saved to Google Drive)'
+        : driveSyncStatus === 'error'
+          ? 'Archive & Data (Google Drive backup needs attention)'
+          : 'Archive & Data';
 
   const handleTogglePrintGuides = useCallback(() => {
     setShowPrintGuides((prev) => {
@@ -744,11 +900,37 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => setSettingsOpen(true)}
-                aria-label="Archive & Data"
-                title="Archive & Data"
-                className="w-10 h-10 md:w-11 md:h-11 md:min-h-[44px] md:min-w-[44px] inline-flex items-center justify-center rounded-xl transition-colors cursor-pointer shrink-0 text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-muted)]"
+                aria-label={archiveButtonAriaLabel}
+                title={archiveButtonAriaLabel}
+                className="w-11 h-11 min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-xl transition-colors cursor-pointer shrink-0 text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-muted)]"
               >
-                <IconDatabase className="w-5 h-5" stroke={1.75} aria-hidden="true" />
+                <span className="relative inline-flex items-center justify-center">
+                  <IconDatabase className="w-5 h-5" stroke={1.75} aria-hidden="true" />
+                  {driveSyncStatus === 'syncing' && (
+                    <span
+                      aria-hidden="true"
+                      className="absolute -top-1.5 -right-1.5 w-3.5 h-3.5 rounded-full bg-[var(--text-primary)] text-[var(--surface)] ring-2 ring-[var(--surface)] inline-flex items-center justify-center"
+                    >
+                      <IconLoader2 className="w-2.5 h-2.5 animate-spin" stroke={2.5} />
+                    </span>
+                  )}
+                  {driveSyncStatus === 'synced' && (
+                    <span
+                      aria-hidden="true"
+                      className="absolute -top-1.5 -right-1.5 w-3.5 h-3.5 rounded-full bg-emerald-600 text-white ring-2 ring-[var(--surface)] inline-flex items-center justify-center"
+                    >
+                      <IconCheck className="w-2.5 h-2.5" stroke={3} />
+                    </span>
+                  )}
+                  {driveSyncStatus === 'error' && (
+                    <span
+                      aria-hidden="true"
+                      className="absolute -top-1.5 -right-1.5 w-3.5 h-3.5 rounded-full bg-amber-500 text-white ring-2 ring-[var(--surface)] inline-flex items-center justify-center"
+                    >
+                      <IconAlertCircle className="w-2.5 h-2.5" stroke={2.5} />
+                    </span>
+                  )}
+                </span>
               </button>
             </div>
           </div>
@@ -938,9 +1120,18 @@ export default function App() {
           draft={state.draft}
           settings={state.settings}
           activeTheme={activeTheme}
+          autoSaveToDrive={autoSaveToDrive}
+          driveSyncStatus={driveSyncStatus}
+          driveSyncMessage={driveSyncMessage}
+          onToggleAutoSaveToDrive={handleToggleAutoSaveToDrive}
+          onDriveSyncStatusChange={(status, message) => {
+            setDriveSyncStatus(status);
+            setDriveSyncMessage(message ?? null);
+          }}
           onSelectTheme={handleSelectTheme}
           onClose={() => setSettingsOpen(false)}
           onImportData={handleImportData}
+          onRestoreBackup={(backup) => handleImportData(backup, 'replace')}
           onResetDemoData={handleResetDemoData}
           onOpenPrintModal={handleOpenPrintFromArchive}
         />
