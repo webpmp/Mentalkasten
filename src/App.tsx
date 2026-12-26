@@ -5,6 +5,7 @@ import {
   IconCards,
   IconCheck,
   IconDatabase,
+  IconDeviceLaptop,
   IconEdit,
   IconHelp,
   IconLoader2,
@@ -250,8 +251,13 @@ export default function App() {
       : driveSyncStatus === 'synced'
         ? 'Archive & Data (Saved to Google Drive)'
         : driveSyncStatus === 'error'
-          ? 'Archive & Data (Google Drive backup needs attention)'
-          : 'Archive & Data';
+          ? 'Archive & Data (Google Drive needs attention)'
+          : 'Archive & Data (Saving locally — Google Drive not connected)';
+
+  const archiveButtonTitle =
+    driveSyncStatus === 'idle'
+      ? 'Saving locally (Google Drive not connected)'
+      : archiveButtonAriaLabel;
 
   const handleTogglePrintGuides = useCallback(() => {
     setShowPrintGuides((prev) => {
@@ -901,7 +907,7 @@ export default function App() {
                 type="button"
                 onClick={() => setSettingsOpen(true)}
                 aria-label={archiveButtonAriaLabel}
-                title={archiveButtonAriaLabel}
+                title={archiveButtonTitle}
                 className="w-11 h-11 min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-xl transition-colors cursor-pointer shrink-0 text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-muted)]"
               >
                 <span className="relative inline-flex items-center justify-center">
@@ -914,6 +920,14 @@ export default function App() {
                       <IconLoader2 className="w-2.5 h-2.5 animate-spin" stroke={2.5} />
                     </span>
                   )}
+                  {driveSyncStatus === 'error' && (
+                    <span
+                      aria-hidden="true"
+                      className="absolute -top-1.5 -right-1.5 w-3.5 h-3.5 rounded-full bg-amber-500 text-white ring-2 ring-[var(--surface)] inline-flex items-center justify-center"
+                    >
+                      <IconAlertCircle className="w-2.5 h-2.5" stroke={2.5} />
+                    </span>
+                  )}
                   {driveSyncStatus === 'synced' && (
                     <span
                       aria-hidden="true"
@@ -922,12 +936,12 @@ export default function App() {
                       <IconCheck className="w-2.5 h-2.5" stroke={3} />
                     </span>
                   )}
-                  {driveSyncStatus === 'error' && (
+                  {driveSyncStatus === 'idle' && (
                     <span
                       aria-hidden="true"
-                      className="absolute -top-1.5 -right-1.5 w-3.5 h-3.5 rounded-full bg-amber-500 text-white ring-2 ring-[var(--surface)] inline-flex items-center justify-center"
+                      className="absolute -top-1.5 -right-1.5 w-4 h-4 rounded-full bg-[var(--surface)] text-[var(--text-secondary)] border border-[var(--border-strong)] ring-2 ring-[var(--surface)] inline-flex items-center justify-center"
                     >
-                      <IconAlertCircle className="w-2.5 h-2.5" stroke={2.5} />
+                      <IconDeviceLaptop className="w-2.5 h-2.5" stroke={2.25} />
                     </span>
                   )}
                 </span>
