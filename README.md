@@ -14,11 +14,10 @@ A tactile, local-first Zettelkasten personal knowledge management (PKM) app buil
 
 
 <p align="center">
-  <img src="docs/screenshots/slip-box.png" alt="MentalKasten Slip Box View" width="32%" />
-  &nbsp;
-  <img src="docs/screenshots/workbench.png" alt="MentalKasten Workbench View" width="32%" />
-  &nbsp;
-  <img src="docs/screenshots/print-preview.png" alt="MentalKasten Print Preview" width="32%" />
+  <img src="docs/screenshots/slip-box.png" alt="MentalKasten Slip Box View" width="24%" />
+  <img src="docs/screenshots/workbench.png" alt="MentalKasten Workbench View" width="24%" />
+  <img src="docs/screenshots/archive-data.png" alt="MentalKasten Archive & Data Modal with Google Drive Backup and Local Files" width="24%" />
+  <img src="docs/screenshots/print-preview.png" alt="MentalKasten Print Preview" width="24%" />
 </p>
 
 ## Philosophy
