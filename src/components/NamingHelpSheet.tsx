@@ -543,6 +543,43 @@ export const NamingHelpSheet: React.FC<NamingHelpSheetProps> = ({
                     </code>{' '}
                     or tap the link icon to insert a link. Highlight text first to turn it into an alias.
                   </p>
+
+                  <section className="space-y-3 pt-3" aria-label="Link relationship types">
+                    <h3 className="text-sm font-semibold text-[var(--text-secondary)]">
+                      Link Relationship Types
+                    </h3>
+
+                    <ul className="rounded-2xl bg-[var(--surface-muted)]/40 divide-y divide-[var(--border)]/50 overflow-hidden text-[15px] leading-relaxed">
+                      <li className="px-4 sm:px-5 py-3 text-[var(--text-secondary)]">
+                        <span className="font-medium text-[var(--text-primary)]">
+                          Related:
+                        </span>{' '}
+                        General connection or parallel idea across branches.
+                      </li>
+                      <li className="px-4 sm:px-5 py-3 text-[var(--text-secondary)]">
+                        <span className="font-medium text-[var(--text-primary)]">
+                          Supports:
+                        </span>{' '}
+                        Reinforces, provides evidence for, or builds on the target note.
+                      </li>
+                      <li className="px-4 sm:px-5 py-3 text-[var(--text-secondary)]">
+                        <span className="font-medium text-[var(--text-primary)]">
+                          Disagrees:
+                        </span>{' '}
+                        Contradicts, challenges, or offers a counter-argument to the target note.
+                      </li>
+                      <li className="px-4 sm:px-5 py-3 text-[var(--text-secondary)]">
+                        <span className="font-medium text-[var(--text-primary)]">
+                          Structure:
+                        </span>{' '}
+                        Places this note inside a topic hub, index, or outline (a{' '}
+                        <code className="font-mono text-[13px] bg-[var(--surface)] px-1.5 py-0.5 rounded-md text-[var(--text-primary)]">
+                          §
+                        </code>{' '}
+                        Structure Note).
+                      </li>
+                    </ul>
+                  </section>
                 </div>
               )}
 
