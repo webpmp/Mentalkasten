@@ -735,7 +735,7 @@ export const SlipBoxView: React.FC<SlipBoxViewProps> = ({
                 }
                 triggerLabel={
                   sortBy === 'custom'
-                    ? 'Ord'
+                    ? '-'
                     : sortBy === 'folgezettel'
                     ? 'ID'
                     : sortBy === 'updated'
