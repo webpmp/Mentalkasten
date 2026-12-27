@@ -578,12 +578,12 @@ export const RolodexView: React.FC<RolodexViewProps> = ({
 
   return (
     <section
-      className="flex flex-col flex-1 min-h-0 w-full max-w-[1200px] mx-auto px-0 md:px-6 pt-2 md:pt-6 pb-[calc(60px+env(safe-area-inset-bottom))] md:pb-14 overflow-hidden md:overflow-x-clip"
+      className="flex flex-col flex-1 min-h-0 w-full max-w-[1200px] mx-auto px-0 md:px-6 pt-0 md:pt-6 pb-[calc(60px+env(safe-area-inset-bottom))] md:pb-14 overflow-hidden md:overflow-x-clip"
       aria-label="Vertical 3D Rolodex Wheel"
     >
       {/* Calm Touch-Sized Single-Row Filter & Search Toolbar */}
       {!isCardEditing && (
-        <div className="relative z-40 bg-transparent flex flex-row items-center justify-between gap-2 md:gap-3 px-3.5 md:px-0 pb-2 md:pb-4 shrink-0">
+        <div className="relative z-40 bg-transparent flex flex-row items-center justify-between gap-2 md:gap-3 px-3.5 md:px-0 pt-1.5 pb-3.5 md:pt-0 md:pb-4 shrink-0">
         {/* Dropdown filter */}
         <div
           ref={filterMenuRef}
@@ -599,7 +599,7 @@ export const RolodexView: React.FC<RolodexViewProps> = ({
                 aria-haspopup="listbox"
                 aria-expanded={filterMenuOpen}
                 aria-label="Filter deck by note type"
-                className="inline-flex items-center justify-between gap-2 px-3 md:px-3.5 min-h-[40px] md:min-h-[44px] md:min-w-[148px] text-xs md:text-sm font-medium rounded-xl bg-[var(--surface)] border border-[var(--border)] hover:bg-[var(--surface-muted)] text-[var(--text-primary)] transition-colors cursor-pointer whitespace-nowrap"
+                className="inline-flex items-center justify-between gap-2 px-3 md:px-3.5 h-9 min-h-[36px] md:h-auto md:min-h-[44px] md:min-w-[148px] text-xs md:text-sm font-medium rounded-xl bg-[var(--surface)] border border-[var(--border)] hover:bg-[var(--surface-muted)] text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors cursor-pointer whitespace-nowrap"
               >
                 <span className="inline-flex items-center gap-1.5 md:gap-2">
                   {activeOpt.value !== 'all' && (
@@ -668,7 +668,7 @@ export const RolodexView: React.FC<RolodexViewProps> = ({
                   }
                 : undefined
             }
-            className={`relative flex-1 md:w-80 flex items-center rounded-xl border min-h-[44px] transition-all duration-700 motion-reduce:transition-none ${
+            className={`relative flex-1 md:w-80 flex items-center rounded-xl border h-9 min-h-[36px] md:h-auto md:min-h-[44px] transition-all duration-700 motion-reduce:transition-none ${
               isTagFilterActive
                 ? 'border-[color-mix(in_srgb,var(--perm-accent)_40%,var(--border))] bg-[color-mix(in_srgb,var(--perm-accent)_5%,var(--surface))]'
                 : 'bg-[var(--surface)] border-[var(--border)] focus-within:border-[var(--border-strong)]'
@@ -697,7 +697,7 @@ export const RolodexView: React.FC<RolodexViewProps> = ({
                 SEARCH_SCOPE_OPTIONS.find((o) => o.value === searchScope)?.placeholder ??
                 'Search notes or #tags...'
               }
-              className="w-full min-w-0 flex-1 pl-10 pr-2 min-h-[40px] md:min-h-[44px] text-xs md:text-sm bg-transparent text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none"
+              className="w-full min-w-0 flex-1 pl-10 pr-2 h-9 min-h-[36px] md:h-auto md:min-h-[44px] text-xs md:text-sm bg-transparent text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none"
             />
 
             {/* Inline Scope Dropdown Trigger */}
@@ -847,7 +847,7 @@ export const RolodexView: React.FC<RolodexViewProps> = ({
                 className={`w-full transition-[padding] duration-200 ease-out motion-reduce:transition-none ${
                   isCardEditing
                     ? 'flex-1 min-h-0 flex flex-col pt-2 pb-2 sm:pt-3 sm:pb-6'
-                    : 'pt-6 pb-7 md:py-[152px]'
+                    : 'pt-8 pb-9 md:py-[152px]'
                 }`}
               >
                 <div
