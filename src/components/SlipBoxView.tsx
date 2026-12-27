@@ -182,6 +182,8 @@ const SortableSlipRow: React.FC<SortableSlipRowProps> = ({
     transform: CSS.Translate.toString(transform),
     transition,
     zIndex: isDragging ? 60 : idx + 1,
+    contentVisibility: 'auto',
+    containIntrinsicSize: 'auto 84px',
   };
 
   const cardStyle = {
