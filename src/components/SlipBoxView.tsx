@@ -21,6 +21,7 @@ import {
 import { CSS } from '@dnd-kit/utilities';
 import {
   IconArchive,
+  IconArrowsSort,
   IconGripVertical,
   IconPlus,
   IconSearch,
@@ -543,35 +544,24 @@ export const SlipBoxView: React.FC<SlipBoxViewProps> = ({
                   transition={{ type: 'spring', stiffness: 360, damping: 32 }}
                   className="relative z-10 w-full max-w-3xl h-[93dvh] sm:h-auto sm:max-h-[88dvh] flex flex-col rounded-t-3xl sm:rounded-3xl bg-[var(--canvas)] shadow-[0_24px_64px_-16px_rgba(0,0,0,0.28)] overflow-hidden"
                 >
-                  {/* Mobile Grab Handle */}
-                  <div className="sm:hidden flex justify-center pt-2.5 pb-0.5 shrink-0">
+                  {/* Slim Sheet Top Bar with Centered Drag Handle */}
+                  <div className="relative px-3 pt-2 pb-1 min-h-[32px] border-b border-[var(--border)]/60 flex items-center justify-end shrink-0 bg-[var(--surface)]/80 backdrop-blur-md">
                     <span
-                      className="w-10 h-1 rounded-full bg-[var(--border-strong)]/70"
+                      className="sm:hidden w-10 h-1 rounded-full bg-[var(--border-strong)]/70 absolute left-1/2 -translate-x-1/2 top-1/2 -translate-y-1/2 pointer-events-none"
                       aria-hidden="true"
                     />
-                  </div>
-
-                  {/* Sheet Top Bar */}
-                  <div className="px-4 sm:px-6 py-2.5 border-b border-[var(--border)]/60 flex items-center justify-end gap-1.5 shrink-0 bg-[var(--surface)]/80 backdrop-blur-md">
-                    <button
-                      type="button"
-                      onClick={() => setEditorSheetOpen(false)}
-                      className="px-5 min-h-[44px] text-sm font-medium theme-cta rounded-full transition-colors cursor-pointer whitespace-nowrap"
-                    >
-                      Done
-                    </button>
                     <button
                       type="button"
                       onClick={() => setEditorSheetOpen(false)}
                       aria-label="Close note editor"
-                      className="w-11 h-11 min-h-[44px] min-w-[44px] rounded-full inline-flex items-center justify-center text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-muted)] transition-colors cursor-pointer"
+                      className="w-7 h-7 min-h-[28px] min-w-[28px] rounded-full inline-flex items-center justify-center text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-muted)] transition-colors cursor-pointer"
                     >
-                      <IconX className="w-5 h-5" stroke={1.75} />
+                      <IconX className="w-4 h-4" stroke={1.75} />
                     </button>
                   </div>
 
                   {/* Independent Scrollable Note Editor Body */}
-                  <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain paper-scroll p-3 sm:p-5 pb-[calc(1.5rem+env(safe-area-inset-bottom))]">
+                  <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain paper-scroll px-3 pt-1.5 pb-[calc(1.5rem+env(safe-area-inset-bottom))] sm:p-5 sm:pb-[calc(1.5rem+env(safe-area-inset-bottom))]">
                     <NoteCardEditor
                       note={activeNote}
                       allNotes={notes}
@@ -613,9 +603,9 @@ export const SlipBoxView: React.FC<SlipBoxViewProps> = ({
       aria-label="Slip Box Drawer View"
     >
       <div className="flex-1 min-h-0 flex flex-col gap-3 md:gap-3.5">
-        {/* Filter Tabs */}
+        {/* Filter Tabs (Desktop md+ only) */}
         <div
-          className="flex items-center gap-1 p-1 rounded-full bg-[var(--surface-muted)] border border-[var(--border)] overflow-x-auto no-scrollbar whitespace-nowrap shrink-0"
+          className="hidden md:flex items-center gap-1 p-1 rounded-full bg-[var(--surface-muted)] border border-[var(--border)] overflow-x-auto no-scrollbar whitespace-nowrap shrink-0"
           role="tablist"
           aria-label="Slip box drawer filters"
         >
@@ -668,59 +658,102 @@ export const SlipBoxView: React.FC<SlipBoxViewProps> = ({
         {/* Full-Width Centered Archival Drawer Container */}
         <div className="flex-1 min-h-0 flex flex-col rounded-2xl bg-[var(--surface-muted)]/80 border border-[var(--border)] p-3 md:p-5 pb-0 md:pb-0 shadow-[inset_0_2px_10px_rgba(0,0,0,0.03)] overflow-hidden">
           {/* Search, Sort & Add Slip Row */}
-          <div className="flex flex-col md:flex-row md:items-center gap-2 md:gap-2.5 mb-3 md:mb-4 shrink-0">
-            <div className="relative flex items-center w-full md:flex-1 md:min-w-[180px]">
-              <IconSearch
-                className="w-4 h-4 text-[var(--text-muted)] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
-                stroke={1.75}
-                aria-hidden="true"
+          <div className="flex flex-row items-center gap-1.5 md:gap-2.5 mb-1 md:mb-4 shrink-0">
+            <div className="flex items-center gap-1.5 md:gap-2 flex-1 min-w-0">
+              {/* Mobile-only compact Type Filter dropdown */}
+              <TouchSelect<SlipBoxFilter>
+                options={[
+                  { value: 'all', label: 'All' },
+                  { value: 'fleeting', label: 'Inbox' },
+                  { value: 'literature', label: 'Literature' },
+                  { value: 'permanent', label: 'Permanent' },
+                  { value: 'archived', label: 'Archived' },
+                ]}
+                value={filter}
+                onChange={onFilterChange}
+                ariaLabel="Filter slip box by note type"
+                className="md:hidden shrink-0"
+                triggerClassName="inline-flex items-center justify-between gap-1 h-9 min-h-[36px] pl-2.5 pr-2 rounded-xl text-xs font-medium bg-[var(--surface)] border border-[var(--border)] text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-muted)]/60 transition-colors cursor-pointer whitespace-nowrap focus:outline-none focus:ring-2 focus:ring-[var(--text-primary)]/10 focus:border-[var(--border-strong)]"
               />
-              <input
-                type="text"
-                value={searchQuery}
-                enterKeyHint="search"
-                onChange={(e) => onSearchChange(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter') {
-                    e.currentTarget.blur();
-                  } else if (e.key === 'Escape' && searchQuery) {
-                    e.preventDefault();
-                    onSearchChange('');
-                  }
-                }}
-                placeholder="Filter drawer..."
-                className={`w-full pl-10 ${
-                  searchQuery.trim().length > 0 ? 'pr-28' : 'pr-10'
-                } min-h-[40px] md:min-h-[44px] text-base md:text-sm bg-[var(--surface)] border border-[var(--border)] rounded-xl text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:ring-2 focus:ring-[var(--text-primary)]/10 focus:border-[var(--border-strong)]`}
-              />
-              {searchQuery.trim().length > 0 && (
-                <div className="absolute right-1 top-1/2 -translate-y-1/2 flex items-center gap-1">
-                  <span className="font-mono tabular-nums text-[11px] text-[var(--text-muted)] whitespace-nowrap select-none">
-                    {matchCount} {matchCount === 1 ? 'match' : 'matches'}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => onSearchChange('')}
-                    aria-label="Clear filter"
-                    title="Clear filter (Esc)"
-                    className="min-w-[36px] min-h-[36px] inline-flex items-center justify-center rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
-                  >
-                    <IconX className="w-4 h-4" stroke={1.75} aria-hidden="true" />
-                  </button>
-                </div>
-              )}
+
+              <div className="relative flex items-center flex-1 min-w-0">
+                <IconSearch
+                  className="w-3.5 h-3.5 md:w-4 md:h-4 text-[var(--text-muted)] absolute left-2.5 md:left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+                  stroke={1.75}
+                  aria-hidden="true"
+                />
+                <input
+                  type="text"
+                  value={searchQuery}
+                  enterKeyHint="search"
+                  onChange={(e) => onSearchChange(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') {
+                      e.currentTarget.blur();
+                    } else if (e.key === 'Escape' && searchQuery) {
+                      e.preventDefault();
+                      onSearchChange('');
+                    }
+                  }}
+                  placeholder="Search..."
+                  className={`w-full pl-8 md:pl-10 ${
+                    searchQuery.trim().length > 0 ? 'pr-20 md:pr-28' : 'pr-2.5 md:pr-10'
+                  } h-9 min-h-[36px] md:h-auto md:min-h-[44px] text-xs md:text-sm bg-[var(--surface)] border border-[var(--border)] rounded-xl text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:ring-2 focus:ring-[var(--text-primary)]/10 focus:border-[var(--border-strong)]`}
+                />
+                {searchQuery.trim().length > 0 && (
+                  <div className="absolute right-1 top-1/2 -translate-y-1/2 flex items-center gap-0.5 md:gap-1">
+                    <span className="hidden md:inline font-mono tabular-nums text-[11px] text-[var(--text-muted)] whitespace-nowrap select-none">
+                      {matchCount} {matchCount === 1 ? 'match' : 'matches'}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => onSearchChange('')}
+                      aria-label="Clear filter"
+                      title="Clear filter (Esc)"
+                      className="min-w-[28px] min-h-[28px] md:min-w-[36px] md:min-h-[36px] inline-flex items-center justify-center rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
+                    >
+                      <IconX className="w-3.5 h-3.5 md:w-4 md:h-4" stroke={1.75} aria-hidden="true" />
+                    </button>
+                  </div>
+                )}
+              </div>
             </div>
 
-            <div className="flex items-center gap-2 md:gap-2.5 shrink-0 w-full md:w-auto">
+            <div className="flex items-center gap-1.5 md:gap-2.5 shrink-0">
+              {/* Mobile-only compact Sort trigger with short label */}
               <TouchSelect
                 options={SORT_OPTIONS}
                 value={sortBy}
                 onChange={setSortBy}
                 ariaLabel="Sort slip box notes"
                 align="right"
-                className="flex-1 min-w-0 md:flex-initial"
-                triggerClassName="inline-flex items-center justify-between gap-2.5 w-full md:w-auto min-h-[40px] md:min-h-[44px] pl-3.5 md:pl-4 pr-3 rounded-xl text-base md:text-sm font-medium bg-[var(--surface)] border border-[var(--border)] text-[var(--text-primary)] hover:bg-[var(--surface-muted)]/60 transition-colors cursor-pointer whitespace-nowrap focus:outline-none focus:ring-2 focus:ring-[var(--text-primary)]/10 focus:border-[var(--border-strong)]"
+                className="md:hidden shrink-0"
+                triggerPrefix={
+                  <IconArrowsSort className="w-3.5 h-3.5 shrink-0" stroke={1.75} aria-hidden="true" />
+                }
+                triggerLabel={
+                  sortBy === 'custom'
+                    ? 'Ord'
+                    : sortBy === 'folgezettel'
+                    ? 'ID'
+                    : sortBy === 'updated'
+                    ? 'New'
+                    : 'A-Z'
+                }
+                triggerClassName="inline-flex items-center justify-between gap-1 h-9 min-h-[36px] px-2 rounded-xl text-xs font-medium bg-[var(--surface)] border border-[var(--border)] text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-muted)]/60 transition-colors cursor-pointer whitespace-nowrap focus:outline-none focus:ring-2 focus:ring-[var(--text-primary)]/10 focus:border-[var(--border-strong)]"
               />
+
+              {/* Desktop sort dropdown */}
+              <div className="hidden md:block shrink-0">
+                <TouchSelect
+                  options={SORT_OPTIONS}
+                  value={sortBy}
+                  onChange={setSortBy}
+                  ariaLabel="Sort slip box notes"
+                  align="right"
+                  triggerClassName="inline-flex items-center justify-between gap-2 w-auto min-h-[44px] pl-4 pr-3 rounded-xl text-sm font-medium bg-[var(--surface)] border border-[var(--border)] text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-muted)]/60 transition-colors cursor-pointer whitespace-nowrap focus:outline-none focus:ring-2 focus:ring-[var(--text-primary)]/10 focus:border-[var(--border-strong)]"
+                />
+              </div>
 
               <button
                 type="button"
@@ -731,16 +764,23 @@ export const SlipBoxView: React.FC<SlipBoxViewProps> = ({
                       : 'fleeting'
                   )
                 }
-                className="inline-flex items-center justify-center gap-1.5 px-3.5 md:px-4 min-h-[40px] md:min-h-[44px] text-xs md:text-sm font-medium theme-cta rounded-xl transition-colors cursor-pointer whitespace-nowrap shrink-0"
+                aria-label="New note"
+                title="New note"
+                className="inline-flex items-center justify-center gap-1.5 h-9 w-9 md:h-auto md:w-auto md:px-4 md:min-h-[44px] text-xs md:text-sm font-medium theme-cta rounded-xl transition-colors cursor-pointer whitespace-nowrap shrink-0"
               >
                 <IconPlus className="w-4 h-4" stroke={1.75} aria-hidden="true" />
-                <span>New</span>
+                <span className="hidden md:inline">New</span>
               </button>
             </div>
           </div>
 
           {/* Sortable Stacked Tactile Cards */}
-          <div className="flex-1 min-h-0 flex flex-col pt-1 pb-2 overflow-hidden">
+          <div className="relative flex-1 min-h-0 flex flex-col pt-0 md:pt-1 pb-1.5 md:pb-2 overflow-hidden">
+            {/* Soft top fade so scrolled cards dissolve smoothly below the toolbar */}
+            <div
+              aria-hidden="true"
+              className="md:hidden pointer-events-none absolute top-0 inset-x-0 h-3.5 bg-gradient-to-b from-[var(--surface-muted)]/95 to-transparent z-10"
+            />
             {visibleDrawerCards.length === 0 ? (
               <div className="py-16 px-4 text-center">
                 <p className="text-sm font-medium text-[var(--text-primary)]">
