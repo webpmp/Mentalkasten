@@ -852,57 +852,8 @@ export default function App() {
               })}
             </nav>
 
-            {/* Zone 3: Desktop Archive & Data | Mobile Search + Settings */}
+            {/* Zone 3: Archive & Data, Print, Guide, Settings */}
             <div className="flex items-center gap-0.5 sm:gap-1 md:gap-1.5 shrink-0">
-              <button
-                type="button"
-                onClick={handleMobileSearchClick}
-                aria-label="Toggle search"
-                aria-pressed={showMobileSearch}
-                className={`md:hidden w-10 h-10 inline-flex items-center justify-center rounded-xl transition-colors cursor-pointer ${
-                  showMobileSearch
-                    ? 'bg-[var(--surface-muted)] text-[var(--text-primary)]'
-                    : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-muted)]'
-                }`}
-              >
-                <IconSearch className="w-5 h-5" stroke={1.75} />
-              </button>
-
-              <button
-                type="button"
-                onClick={handleOpenPrintFromArchive}
-                aria-label="Print Index Cards"
-                title="Print Index Cards"
-                className="w-10 h-10 md:w-11 md:h-11 md:min-h-[44px] md:min-w-[44px] inline-flex items-center justify-center rounded-xl transition-colors cursor-pointer shrink-0 text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-muted)]"
-              >
-                <IconPrinter className="w-5 h-5" stroke={1.75} aria-hidden="true" />
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setHelpOpen(true)}
-                aria-label="MentalKasten Guide"
-                title="MentalKasten Guide"
-                className="w-10 h-10 md:w-11 md:h-11 md:min-h-[44px] md:min-w-[44px] inline-flex items-center justify-center rounded-xl text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-muted)] transition-colors cursor-pointer shrink-0"
-              >
-                <IconHelp className="w-5 h-5" stroke={1.75} aria-hidden="true" />
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setSettingsViewOpen((v) => !v)}
-                aria-label="Settings"
-                aria-pressed={settingsViewOpen}
-                title="Settings (Card ID & Tag Manager)"
-                className={`w-10 h-10 md:w-11 md:h-11 md:min-h-[44px] md:min-w-[44px] inline-flex items-center justify-center rounded-xl transition-colors cursor-pointer shrink-0 ${
-                  settingsViewOpen
-                    ? 'bg-[var(--surface-muted)] text-[var(--text-primary)]'
-                    : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-muted)]'
-                }`}
-              >
-                <IconSettings className="w-5 h-5" stroke={1.75} aria-hidden="true" />
-              </button>
-
               <button
                 type="button"
                 onClick={() => setSettingsOpen(true)}
@@ -945,6 +896,41 @@ export default function App() {
                     </span>
                   )}
                 </span>
+              </button>
+
+              <button
+                type="button"
+                onClick={handleOpenPrintFromArchive}
+                aria-label="Print Index Cards"
+                title="Print Index Cards"
+                className="w-10 h-10 md:w-11 md:h-11 md:min-h-[44px] md:min-w-[44px] inline-flex items-center justify-center rounded-xl transition-colors cursor-pointer shrink-0 text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-muted)]"
+              >
+                <IconPrinter className="w-5 h-5" stroke={1.75} aria-hidden="true" />
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setHelpOpen(true)}
+                aria-label="MentalKasten Guide"
+                title="MentalKasten Guide"
+                className="w-10 h-10 md:w-11 md:h-11 md:min-h-[44px] md:min-w-[44px] inline-flex items-center justify-center rounded-xl text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-muted)] transition-colors cursor-pointer shrink-0"
+              >
+                <IconHelp className="w-5 h-5" stroke={1.75} aria-hidden="true" />
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setSettingsViewOpen((v) => !v)}
+                aria-label="Settings"
+                aria-pressed={settingsViewOpen}
+                title="Settings (Card ID & Tag Manager)"
+                className={`w-10 h-10 md:w-11 md:h-11 md:min-h-[44px] md:min-w-[44px] inline-flex items-center justify-center rounded-xl transition-colors cursor-pointer shrink-0 ${
+                  settingsViewOpen
+                    ? 'bg-[var(--surface-muted)] text-[var(--text-primary)]'
+                    : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-muted)]'
+                }`}
+              >
+                <IconSettings className="w-5 h-5" stroke={1.75} aria-hidden="true" />
               </button>
             </div>
           </div>

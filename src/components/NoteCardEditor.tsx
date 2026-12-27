@@ -826,7 +826,7 @@ export const NoteCardEditor: React.FC<NoteCardEditorProps> = ({
       className={`relative flex flex-col rounded-2xl bg-[var(--surface)] border border-[var(--border)] shadow-[0_14px_40px_-14px_rgba(0,0,0,0.08)] overflow-hidden transition-[height] duration-200 ease-out motion-reduce:transition-none ${
         lockedHeight
           ? bodyMode === 'edit'
-            ? 'min-h-[450px] h-[min(68dvh,720px)] sm:h-[min(70dvh,760px)]'
+            ? 'flex-1 min-h-0 h-[calc(100dvh-132px)] max-h-none sm:h-[min(70dvh,760px)]'
             : 'h-[450px] sm:h-[480px]'
           : ''
       }`}
@@ -835,7 +835,7 @@ export const NoteCardEditor: React.FC<NoteCardEditorProps> = ({
       <div
         className={`${
           bodyMode === 'sketch' ? 'hidden' : 'flex'
-        } shrink-0 items-center justify-between gap-2 px-4 sm:px-7 py-3 border-b border-[var(--border)]/70`}
+        } shrink-0 items-center justify-between gap-2 px-4 sm:px-7 py-1.5 sm:py-2 border-b border-[var(--border)]/70`}
       >
         <div className="flex items-center gap-2.5 min-w-0">
           <TouchSelect
@@ -848,7 +848,7 @@ export const NoteCardEditor: React.FC<NoteCardEditorProps> = ({
             triggerPrefix={
               <NoteTypeIcon type={note.type} className="w-4 h-4" inheritColor />
             }
-            triggerClassName="inline-flex items-center justify-between gap-2 pl-3 pr-2.5 min-h-[40px] rounded-lg border text-sm font-medium transition-colors cursor-pointer whitespace-nowrap focus:outline-none focus:ring-2 focus:ring-[var(--text-primary)]/15 bg-[var(--surface-muted)]/60 border-[var(--border)] text-[var(--text-primary)] hover:bg-[var(--surface-muted)]"
+            triggerClassName="inline-flex items-center justify-between gap-2 pl-2.5 pr-2 min-h-[32px] sm:min-h-[34px] rounded-lg border text-xs font-medium transition-colors cursor-pointer whitespace-nowrap focus:outline-none focus:ring-2 focus:ring-[var(--text-primary)]/15 bg-[var(--surface-muted)]/60 border-[var(--border)] text-[var(--text-primary)] hover:bg-[var(--surface-muted)]"
           />
 
           {note.status === 'archived' && (
@@ -891,14 +891,14 @@ export const NoteCardEditor: React.FC<NoteCardEditorProps> = ({
             }}
             aria-pressed={bodyMode === 'sketch'}
             aria-label="Sketch"
-            className={`inline-flex items-center justify-center gap-2 w-9 h-9 rounded-lg md:w-auto md:h-auto md:px-3.5 md:min-h-[44px] text-sm font-medium md:rounded-xl transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+            className={`inline-flex items-center justify-center gap-1.5 w-8 h-8 rounded-lg md:w-auto md:h-auto md:px-2.5 md:min-h-[34px] text-xs font-medium md:rounded-xl transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
               bodyMode === 'sketch'
                 ? 'theme-cta'
                 : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-muted)]'
             }`}
             title="Sketch"
           >
-            <IconBrush className="w-4 h-4 shrink-0" stroke={1.75} aria-hidden="true" />
+            <IconBrush className="w-3.5 h-3.5 shrink-0" stroke={1.75} aria-hidden="true" />
             <span className="hidden md:inline">Sketch</span>
           </button>
 
@@ -916,7 +916,7 @@ export const NoteCardEditor: React.FC<NoteCardEditorProps> = ({
             }}
             aria-pressed={bodyMode === 'edit'}
             aria-label={bodyMode === 'preview' ? 'Edit' : 'Preview'}
-            className={`inline-flex items-center justify-center gap-2 w-9 h-9 rounded-lg md:w-auto md:h-auto md:px-3.5 md:min-h-[44px] text-sm font-medium md:rounded-xl transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+            className={`inline-flex items-center justify-center gap-1.5 w-8 h-8 rounded-lg md:w-auto md:h-auto md:px-2.5 md:min-h-[34px] text-xs font-medium md:rounded-xl transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
               bodyMode === 'edit'
                 ? 'bg-[var(--surface-muted)] text-[var(--text-primary)]'
                 : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-muted)]'
@@ -925,12 +925,12 @@ export const NoteCardEditor: React.FC<NoteCardEditorProps> = ({
           >
             {bodyMode === 'sketch' ? null : bodyMode === 'preview' ? (
               <>
-                <IconPencil className="w-4 h-4 shrink-0" stroke={1.75} aria-hidden="true" />
+                <IconPencil className="w-3.5 h-3.5 shrink-0" stroke={1.75} aria-hidden="true" />
                 <span className="hidden md:inline">Edit</span>
               </>
             ) : (
               <>
-                <IconEye className="w-4 h-4 shrink-0" stroke={1.75} aria-hidden="true" />
+                <IconEye className="w-3.5 h-3.5 shrink-0" stroke={1.75} aria-hidden="true" />
                 <span className="hidden md:inline">Preview</span>
               </>
             )}
@@ -950,13 +950,13 @@ export const NoteCardEditor: React.FC<NoteCardEditorProps> = ({
               aria-expanded={moreMenuOpen}
               aria-label="More note actions"
               title="More actions & note info"
-              className={`inline-flex items-center justify-center w-9 h-9 rounded-lg md:min-h-[44px] md:min-w-[44px] md:rounded-xl transition-colors cursor-pointer shrink-0 ${
+              className={`inline-flex items-center justify-center w-8 h-8 rounded-lg md:min-h-[34px] md:min-w-[34px] md:rounded-xl transition-colors cursor-pointer shrink-0 ${
                 moreMenuOpen
                   ? 'bg-[var(--surface-muted)] text-[var(--text-primary)]'
                   : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-muted)]'
               }`}
             >
-              <IconDots className="w-5 h-5" stroke={1.75} />
+              <IconDots className="w-4 h-4" stroke={1.75} />
             </button>
 
             {moreMenuOpen && (
@@ -1420,25 +1420,36 @@ export const NoteCardEditor: React.FC<NoteCardEditorProps> = ({
                 Add tags
               </button>
             ) : (
-              <div className="flex items-center gap-2 min-w-0 truncate">
+              <div className="flex items-center gap-2 min-w-0 overflow-x-auto no-scrollbar">
                 {note.tags.slice(0, 3).map((tag) => (
                   <button
                     key={tag}
                     type="button"
                     onClick={(e) => {
                       e.stopPropagation();
+                      if (bodyMode !== 'preview') {
+                        setBodyMode('preview');
+                      }
                       onTagClick?.(tag);
                     }}
                     title={`Search tag #${tag}`}
-                    className="truncate hover:text-[var(--text-primary)] hover:underline underline-offset-2 cursor-pointer transition-colors"
+                    className="shrink-0 whitespace-nowrap hover:text-[var(--text-primary)] hover:underline underline-offset-2 cursor-pointer transition-colors"
                   >
                     #{tag}
                   </button>
                 ))}
                 {note.tags.length > 3 && (
-                  <span className="shrink-0 text-[var(--text-muted)]/80">
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onOpenMetadataSheet?.();
+                    }}
+                    className="shrink-0 text-[var(--text-muted)]/80 hover:text-[var(--text-primary)] cursor-pointer"
+                    title="Manage tags"
+                  >
                     +{note.tags.length - 3}
-                  </span>
+                  </button>
                 )}
               </div>
             )}

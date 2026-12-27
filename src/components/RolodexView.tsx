@@ -114,8 +114,8 @@ function getWheelPose(
   const scaleTable = [1, 0.94, 0.88, 0.82, 0.76];
   const opacityTable = [1, 0.94, 0.78, 0.58, 0];
 
-  // Visible exposed strip distances from the active card edge (matching -58/-108/-148 feel)
-  const peekTable = isMobile ? [0, 48, 88, 122, 144] : [0, 58, 108, 148, 174];
+  // Visible exposed strip distances from the active card edge (tucked tighter on mobile to avoid overlapping toolbars)
+  const peekTable = isMobile ? [0, 28, 56, 80, 96] : [0, 58, 108, 148, 174];
 
   const clamped = Math.min(abs, 4);
   const z = zTable[clamped];
@@ -525,12 +525,12 @@ export const RolodexView: React.FC<RolodexViewProps> = ({
     }
   };
 
-  // Show 3 cards on phones (1 above + active + 1 below); 7 cards on tablet/desktop (3 above + active + 3 below)
+  // Show 3 cards on phones (1 above + active + 1 below); 5 cards on tablet/desktop (2 above + active + 2 below)
   const visibleCards = useMemo(() => {
     if (deck.length === 0 || activeIndex < 0) return [];
     const results: Array<{ note: Note; offset: number; deckIdx: number }> = [];
-    const maxUpper = isMobileViewport ? 1 : 3;
-    const maxLower = isMobileViewport ? 1 : 3;
+    const maxUpper = isMobileViewport ? 1 : 2;
+    const maxLower = isMobileViewport ? 1 : 2;
     const seen = new Set<string>();
 
     const activeItem = deck[activeIndex];
@@ -581,47 +581,14 @@ export const RolodexView: React.FC<RolodexViewProps> = ({
       className="flex flex-col flex-1 min-h-0 w-full max-w-[1200px] mx-auto px-0 md:px-6 pt-2 md:pt-6 pb-[calc(60px+env(safe-area-inset-bottom))] md:pb-14 overflow-hidden md:overflow-x-clip"
       aria-label="Vertical 3D Rolodex Wheel"
     >
-      {/* Calm Touch-Sized Filter & Search Toolbar */}
+      {/* Calm Touch-Sized Single-Row Filter & Search Toolbar */}
       {!isCardEditing && (
-        <div className="relative z-40 bg-transparent flex flex-col md:flex-row md:items-center justify-between gap-2.5 md:gap-3 px-3.5 md:px-0 pb-2 md:pb-4 shrink-0">
-        {/* Mobile (< 768px): Horizontally scrollable compact filter pills */}
+        <div className="relative z-40 bg-transparent flex flex-row items-center justify-between gap-2 md:gap-3 px-3.5 md:px-0 pb-2 md:pb-4 shrink-0">
+        {/* Dropdown filter */}
         <div
-          className="md:hidden flex items-center gap-1.5 overflow-x-auto no-scrollbar whitespace-nowrap -mx-0.5 px-0.5"
-          role="tablist"
-          aria-label="Filter deck by note type"
+          ref={filterMenuRef}
+          className="relative shrink-0"
         >
-          {FILTER_OPTIONS.map((opt) => {
-            const isActive = rolodexFilter === opt.value;
-            const mobileLabel =
-              opt.value === 'all'
-                ? 'All'
-                : opt.value === 'fleeting'
-                ? 'Inbox'
-                : opt.label;
-            return (
-              <button
-                key={opt.value}
-                type="button"
-                role="tab"
-                aria-selected={isActive}
-                onClick={() => onFilterChange(opt.value)}
-                className={`inline-flex items-center gap-1.5 px-2.5 py-1 text-xs min-h-[36px] font-medium rounded-full border transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
-                  isActive
-                    ? 'bg-[var(--cta-bg)] text-[var(--cta-text)] border-transparent'
-                    : 'bg-[var(--surface)] text-[var(--text-secondary)] border-[var(--border)] hover:text-[var(--text-primary)]'
-                }`}
-              >
-                {opt.value !== 'all' && !isActive && (
-                  <NoteTypeIcon type={opt.value} className="w-3.5 h-3.5" />
-                )}
-                <span>{mobileLabel}</span>
-              </button>
-            );
-          })}
-        </div>
-
-        {/* Tablet & Desktop (>= 768px): Existing dropdown filter */}
-        <div ref={filterMenuRef} className="hidden md:block relative shrink-0">
           {(() => {
             const activeOpt =
               FILTER_OPTIONS.find((o) => o.value === rolodexFilter) ?? FILTER_OPTIONS[0];
@@ -632,16 +599,16 @@ export const RolodexView: React.FC<RolodexViewProps> = ({
                 aria-haspopup="listbox"
                 aria-expanded={filterMenuOpen}
                 aria-label="Filter deck by note type"
-                className="inline-flex items-center justify-between gap-2.5 px-3.5 min-h-[44px] min-w-[148px] text-sm font-medium rounded-xl bg-[var(--surface)] border border-[var(--border)] hover:bg-[var(--surface-muted)] text-[var(--text-primary)] transition-colors cursor-pointer whitespace-nowrap"
+                className="inline-flex items-center justify-between gap-2 px-3 md:px-3.5 min-h-[40px] md:min-h-[44px] md:min-w-[148px] text-xs md:text-sm font-medium rounded-xl bg-[var(--surface)] border border-[var(--border)] hover:bg-[var(--surface-muted)] text-[var(--text-primary)] transition-colors cursor-pointer whitespace-nowrap"
               >
-                <span className="inline-flex items-center gap-2">
+                <span className="inline-flex items-center gap-1.5 md:gap-2">
                   {activeOpt.value !== 'all' && (
-                    <NoteTypeIcon type={activeOpt.value} className="w-4 h-4" />
+                    <NoteTypeIcon type={activeOpt.value} className="w-3.5 h-3.5 md:w-4 md:h-4" />
                   )}
                   <span>{activeOpt.label}</span>
                 </span>
                 <IconChevronDown
-                  className={`w-4 h-4 text-[var(--text-muted)] transition-transform ${
+                  className={`w-3.5 h-3.5 md:w-4 md:h-4 text-[var(--text-muted)] transition-transform ${
                     filterMenuOpen ? 'rotate-180' : ''
                   }`}
                   stroke={1.75}
@@ -691,11 +658,7 @@ export const RolodexView: React.FC<RolodexViewProps> = ({
           )}
         </div>
 
-        <div
-          className={`${
-            showMobileSearch ? 'flex' : 'hidden md:flex'
-          } items-center gap-2 flex-1 md:flex-initial justify-end`}
-        >
+        <div className="flex items-center gap-2 flex-1 min-w-0 md:flex-initial justify-end">
           <div
             style={
               isSearchHighlighted
@@ -734,7 +697,7 @@ export const RolodexView: React.FC<RolodexViewProps> = ({
                 SEARCH_SCOPE_OPTIONS.find((o) => o.value === searchScope)?.placeholder ??
                 'Search notes or #tags...'
               }
-              className="w-full min-w-0 flex-1 pl-10 pr-2 min-h-[44px] text-base md:text-sm bg-transparent text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none"
+              className="w-full min-w-0 flex-1 pl-10 pr-2 min-h-[40px] md:min-h-[44px] text-xs md:text-sm bg-transparent text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none"
             />
 
             {/* Inline Scope Dropdown Trigger */}
@@ -869,19 +832,29 @@ export const RolodexView: React.FC<RolodexViewProps> = ({
           }`}
         >
           {/* Center Row: Dead-Center Cylindrical 3D Card Wheel + Absolute Right Gutter Scrubber */}
-          <div className="relative w-full flex items-center justify-center">
+          <div
+            className={`relative w-full flex items-center justify-center ${
+              isCardEditing ? 'flex-1 min-h-0 items-stretch' : ''
+            }`}
+          >
             <div
               className={`flex flex-col items-center flex-1 max-w-[660px] lg:max-w-[700px] mx-3.5 md:mx-auto min-w-0 ${
-                isCardEditing ? 'pr-0' : 'pr-6 md:pr-0'
+                isCardEditing ? 'pr-0 min-h-0' : 'pr-6 md:pr-0'
               }`}
             >
               {/* 3D Perspective Cylindrical Wheel Stack */}
               <div
                 className={`w-full transition-[padding] duration-200 ease-out motion-reduce:transition-none ${
-                  isCardEditing ? 'pt-2 pb-6 sm:pt-3' : 'pt-6 pb-7 md:py-[152px]'
+                  isCardEditing
+                    ? 'flex-1 min-h-0 flex flex-col pt-2 pb-2 sm:pt-3 sm:pb-6'
+                    : 'pt-6 pb-7 md:py-[152px]'
                 }`}
               >
-                <div className="rolodex-stage relative w-full z-10">
+                <div
+                  className={`rolodex-stage relative w-full z-10 ${
+                    isCardEditing ? 'flex-1 min-h-0 flex flex-col' : ''
+                  }`}
+                >
                   <AnimatePresence initial={false} custom={flipDirection}>
                     {visibleCards
                       .filter(({ offset }) => !isCardEditing || offset === 0)
@@ -963,7 +936,9 @@ export const RolodexView: React.FC<RolodexViewProps> = ({
                           }}
                           className={`rolodex-card-3d outline-none focus:outline-none focus-visible:outline-none ${
                             isFront
-                              ? 'relative w-full'
+                              ? isCardEditing
+                                ? 'relative w-full flex-1 min-h-0 flex flex-col'
+                                : 'relative w-full'
                               : 'absolute inset-0 pointer-events-auto cursor-pointer'
                           }`}
                           onClick={
@@ -995,9 +970,9 @@ export const RolodexView: React.FC<RolodexViewProps> = ({
                             <div
                               ref={activeCardWrapperRef}
                               style={{ boxShadow: pose.boxShadow }}
-                              className={`rounded-2xl md:max-h-none md:overflow-visible transition-shadow duration-300 ${
+                              className={`rounded-2xl md:max-h-none md:overflow-visible ${
                                 isCardEditing
-                                  ? 'flex-1 min-h-0 flex flex-col'
+                                  ? 'flex-1 min-h-0 h-full max-h-none flex flex-col'
                                   : 'max-h-[415px] overflow-y-auto'
                               }`}
                             >
@@ -1018,9 +993,11 @@ export const RolodexView: React.FC<RolodexViewProps> = ({
                                 onTogglePrintGuides={onTogglePrintGuides}
                                 printOptions={printOptions}
                                 onTagClick={(tag) => {
+                                  setIsCardEditing(false);
                                   setSearchScope('tags');
                                   onSearchChange(tag);
                                   triggerSearchPulse();
+                                  requestAnimationFrame(() => searchInputRef?.current?.focus());
                                 }}
                                 onBodyModeChange={(mode) =>
                                   setIsCardEditing(mode === 'edit' || mode === 'sketch')
@@ -1028,13 +1005,11 @@ export const RolodexView: React.FC<RolodexViewProps> = ({
                               />
                             </div>
                           ) : (
-                            /* Cylindrical peeking card: exposed edge cleanly shows type icon + title (+ ID on wider screens) */
+                            /* Cylindrical peeking card: exposed edge cleanly shows type icon + ID + title */
                             <div
                               style={{ boxShadow: pose.boxShadow }}
                               className={`w-full h-full rounded-2xl bg-[var(--surface)] border border-[var(--border)] px-4 sm:px-7 flex flex-col overflow-hidden ${
-                                offset < 0
-                                  ? 'justify-start pt-3 [mask-image:linear-gradient(to_top,black_35%,transparent_100%)] [-webkit-mask-image:linear-gradient(to_top,black_35%,transparent_100%)] md:[mask-image:none] md:[-webkit-mask-image:none]'
-                                  : 'justify-end pb-3 [mask-image:linear-gradient(to_bottom,black_35%,transparent_100%)] [-webkit-mask-image:linear-gradient(to_bottom,black_35%,transparent_100%)] md:[mask-image:none] md:[-webkit-mask-image:none]'
+                                offset < 0 ? 'justify-start pt-3' : 'justify-end pb-3'
                               }`}
                             >
                               <div className="flex items-center gap-2 min-w-0">
