@@ -124,6 +124,7 @@ interface SlipBoxViewProps {
   onSelectNote: (id: string) => void;
   onReorderNotes: (orderedIds: string[]) => void;
   onUpdateNote: (id: string, patch: Partial<Note>) => void;
+  onRenameNoteId?: (oldId: string, newId: string) => { ok: boolean; error?: string };
   onAddLink: (sourceId: string, targetId: string, relationship: LinkRelationship) => void;
   onRemoveLink: (sourceId: string, targetId: string) => void;
   onDeleteNote: (id: string) => void;
@@ -313,6 +314,7 @@ export const SlipBoxView: React.FC<SlipBoxViewProps> = ({
   onSelectNote,
   onReorderNotes,
   onUpdateNote,
+  onRenameNoteId,
   onAddLink,
   onRemoveLink,
   onDeleteNote,
@@ -568,6 +570,7 @@ export const SlipBoxView: React.FC<SlipBoxViewProps> = ({
                       note={activeNote}
                       allNotes={notes}
                       onUpdateNote={onUpdateNote}
+                      onRenameNoteId={onRenameNoteId}
                       onAddLink={onAddLink}
                       onRemoveLink={onRemoveLink}
                       onDeleteNote={(id) => {

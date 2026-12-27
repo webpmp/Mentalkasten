@@ -144,13 +144,11 @@ export function generateFolgezettelId(existingNotes: Note[], parentId?: string):
     }
   }
 
-  const nextRoot = maxRoot > 0 ? maxRoot : 1;
-  // Prefer branching on current root if space exists, else start next root + 'a'
-  for (let code = 97; code <= 122; code += 1) {
-    const candidate = `${nextRoot}${String.fromCharCode(code)}`;
-    if (!existing.has(candidate)) return candidate;
+  let nextRoot = maxRoot + 1;
+  while (existing.has(String(nextRoot))) {
+    nextRoot += 1;
   }
-  return `${nextRoot + 1}a`;
+  return String(nextRoot);
 }
 
 function escapeRegExp(str: string): string {
@@ -482,6 +480,165 @@ export function migrateNoteIds(params: {
     selectedNoteId: nextSelectedNoteId,
     draft: nextDraft,
     migratedCount,
+  };
+}
+
+const INVALID_NOTE_ID_CHARS = /[\[\]|/\\]/;
+
+/**
+ * Validate a candidate note ID against empty values, invalid wiki-link/filename
+ * characters, and case-insensitive collisions with other existing notes.
+ */
+export function validateNoteId(
+  rawNewId: string,
+  oldId: string,
+  existingNotes: Note[]
+): { ok: true; newId: string } | { ok: false; error: string } {
+  const newId = rawNewId.trim();
+
+  if (!newId) {
+    return { ok: false, error: 'ID cannot be empty.' };
+  }
+
+  if (INVALID_NOTE_ID_CHARS.test(newId)) {
+    return {
+      ok: false,
+      error: 'ID cannot contain [ ] | / or \\.',
+    };
+  }
+
+  if (newId !== oldId) {
+    const lowerNewId = newId.toLowerCase();
+    const duplicate = existingNotes.some(
+      (note) => note.id !== oldId && note.id.toLowerCase() === lowerNewId
+    );
+    if (duplicate) {
+      return {
+        ok: false,
+        error: `ID "${newId}" is already in use.`,
+      };
+    }
+  }
+
+  return { ok: true, newId };
+}
+
+export type RenameNoteIdResult =
+  | {
+      ok: true;
+      notes: Note[];
+      noteOrder: string[];
+      selectedNoteId: string | null;
+      draft: WorkbenchDraft;
+      changed: boolean;
+    }
+  | {
+      ok: false;
+      error: string;
+    };
+
+/**
+ * Rename a single note's ID atomically, rewriting structured links,
+ * inline [[oldId]] / [[oldId|Alias]] citations, noteOrder, selectedNoteId,
+ * and the active Workbench draft.
+ */
+export function renameNoteId(params: {
+  notes: Note[];
+  noteOrder: string[];
+  selectedNoteId: string | null;
+  draft: WorkbenchDraft;
+  oldId: string;
+  rawNewId: string;
+}): RenameNoteIdResult {
+  const { notes, noteOrder, selectedNoteId, draft, oldId, rawNewId } = params;
+  const validation = validateNoteId(rawNewId, oldId, notes);
+  if (!validation.ok) {
+    return validation;
+  }
+  const { newId } = validation;
+
+  if (newId === oldId) {
+    return {
+      ok: true,
+      notes,
+      noteOrder,
+      selectedNoteId,
+      draft,
+      changed: false,
+    };
+  }
+
+  const targetExists = notes.some((note) => note.id === oldId);
+  if (!targetExists) {
+    return {
+      ok: false,
+      error: `Note "${oldId}" was not found.`,
+    };
+  }
+
+  const idMap = new Map<string, string>([[oldId, newId]]);
+  const now = Date.now();
+
+  const updatedNotes: Note[] = notes.map((note) => {
+    const nextId = note.id === oldId ? newId : note.id;
+    const nextContent = rewriteWikiLinksForMigration(note.content, idMap);
+    const seenTargets = new Set<string>();
+    const nextLinks = note.links
+      .map((link) => ({
+        targetId: link.targetId === oldId ? newId : link.targetId,
+        relationship: link.relationship,
+      }))
+      .filter((link) => {
+        if (link.targetId === nextId || seenTargets.has(link.targetId)) {
+          return false;
+        }
+        seenTargets.add(link.targetId);
+        return true;
+      });
+
+    const changed =
+      nextId !== note.id ||
+      nextContent !== note.content ||
+      nextLinks.length !== note.links.length ||
+      nextLinks.some((l, i) => l.targetId !== note.links[i]?.targetId);
+
+    return changed
+      ? {
+          ...note,
+          id: nextId,
+          content: nextContent,
+          links: nextLinks,
+          updatedAt: now,
+        }
+      : note;
+  });
+
+  const nextNoteOrder = noteOrder.map((oid) => (oid === oldId ? newId : oid));
+  const nextSelectedNoteId =
+    selectedNoteId === oldId ? newId : selectedNoteId;
+
+  const nextDraftContent = rewriteWikiLinksForMigration(draft.content, idMap);
+  const nextDraftFocalId =
+    draft.focalNoteId === oldId ? newId : draft.focalNoteId;
+  const draftChanged =
+    nextDraftContent !== draft.content || nextDraftFocalId !== draft.focalNoteId;
+
+  const nextDraft: WorkbenchDraft = draftChanged
+    ? {
+        ...draft,
+        content: nextDraftContent,
+        focalNoteId: nextDraftFocalId,
+        updatedAt: now,
+      }
+    : draft;
+
+  return {
+    ok: true,
+    notes: updatedNotes,
+    noteOrder: nextNoteOrder,
+    selectedNoteId: nextSelectedNoteId,
+    draft: nextDraft,
+    changed: true,
   };
 }
 

@@ -8,12 +8,40 @@ interface NamingHelpSheetProps {
   onClose: () => void;
 }
 
-type GuideTab = 'linking' | 'naming' | 'tags';
+type GuideTab = 'naming' | 'ids' | 'linking' | 'tags';
 
 const GUIDE_TABS: Array<{ id: GuideTab; label: string }> = [
   { id: 'naming', label: 'Naming' },
+  { id: 'ids', label: 'IDs' },
   { id: 'linking', label: 'Linking' },
   { id: 'tags', label: 'Tags' },
+];
+
+const ID_ORGANIZATION_ROWS: Array<{
+  goal: string;
+  pattern: string;
+  example: string;
+}> = [
+  {
+    goal: 'New main topic',
+    pattern: 'Next whole number',
+    example: '1 → 2 → 3',
+  },
+  {
+    goal: 'Direct follow-up / continuation',
+    pattern: 'Append a letter',
+    example: '2 → 2a → 2b',
+  },
+  {
+    goal: 'Sub-branch / deeper detail',
+    pattern: 'Alternate number & letter',
+    example: '2a → 2a1 → 2a1a',
+  },
+  {
+    goal: 'Parallel idea in same cluster',
+    pattern: 'Increment last character',
+    example: '2b → 2c',
+  },
 ];
 
 const NAMING_TEMPLATES: Array<{
@@ -62,8 +90,9 @@ export const NamingHelpSheet: React.FC<NamingHelpSheetProps> = ({
   const scrollBodyRef = useRef<HTMLDivElement | null>(null);
   const headerRef = useRef<HTMLDivElement | null>(null);
   const tabRefs = useRef<Record<GuideTab, HTMLButtonElement | null>>({
-    linking: null,
     naming: null,
+    ids: null,
+    linking: null,
     tags: null,
   });
 
@@ -315,6 +344,153 @@ export const NamingHelpSheet: React.FC<NamingHelpSheetProps> = ({
               onTouchMove={(e) => e.stopPropagation()}
               className="flex-1 min-h-0 overflow-y-auto overscroll-contain paper-scroll px-6 sm:px-7 py-5 pb-[calc(1.75rem+env(safe-area-inset-bottom))]"
             >
+              {/* Tab: IDs */}
+              {activeTab === 'ids' && (
+                <div
+                  id="guide-panel-ids"
+                  role="tabpanel"
+                  aria-labelledby="guide-tab-ids"
+                  className="space-y-6"
+                >
+                  <section className="space-y-3" aria-label="How IDs work">
+                    <h3 className="text-sm font-semibold text-[var(--text-secondary)]">
+                      How IDs Work
+                    </h3>
+
+                    <div className="rounded-2xl bg-[var(--surface-muted)]/40 p-4 sm:p-5 space-y-3 text-[15px] leading-relaxed text-[var(--text-secondary)]">
+                      <p>
+                        <span className="font-medium text-[var(--text-primary)]">
+                          Folgezettel (addressing):
+                        </span>{' '}
+                        IDs place notes into branching clusters (for example,{' '}
+                        <code className="font-mono text-[13px] bg-[var(--surface)] px-1.5 py-0.5 rounded-md text-[var(--text-primary)]">
+                          1
+                        </code>
+                        ,{' '}
+                        <code className="font-mono text-[13px] bg-[var(--surface)] px-1.5 py-0.5 rounded-md text-[var(--text-primary)]">
+                          1a
+                        </code>
+                        ,{' '}
+                        <code className="font-mono text-[13px] bg-[var(--surface)] px-1.5 py-0.5 rounded-md text-[var(--text-primary)]">
+                          1b
+                        </code>
+                        ,{' '}
+                        <code className="font-mono text-[13px] bg-[var(--surface)] px-1.5 py-0.5 rounded-md text-[var(--text-primary)]">
+                          1a1
+                        </code>
+                        ) so related thoughts sit next to each other in the{' '}
+                        <span className="font-medium text-[var(--text-primary)]">
+                          Slip Box
+                        </span>
+                        .
+                      </p>
+                      <p className="pt-3 border-t border-[var(--border)]/50">
+                        <span className="font-medium text-[var(--text-primary)]">
+                          Not the same as{' '}
+                          <code className="font-mono text-[13px] bg-[var(--surface)] px-1.5 py-0.5 rounded-md text-[var(--text-primary)]">
+                            [[links]]
+                          </code>
+                          :
+                        </span>{' '}
+                        IDs control <em>where</em> a card lives in a sequence;{' '}
+                        <code className="font-mono text-[13px] bg-[var(--surface)] px-1.5 py-0.5 rounded-md text-[var(--text-primary)]">
+                          [[wiki-links]]
+                        </code>{' '}
+                        connect cards across <em>any</em> branch.
+                      </p>
+                    </div>
+                  </section>
+
+                  <section className="space-y-3" aria-label="Editing a note ID">
+                    <h3 className="text-sm font-semibold text-[var(--text-secondary)]">
+                      Editing a Note ID
+                    </h3>
+
+                    <ol className="rounded-2xl bg-[var(--surface-muted)]/40 divide-y divide-[var(--border)]/50 overflow-hidden text-[15px] leading-relaxed">
+                      <li className="px-4 sm:px-5 py-3 text-[var(--text-secondary)]">
+                        <span className="font-medium text-[var(--text-primary)]">
+                          1. Open Edit mode:
+                        </span>{' '}
+                        IDs are read-only in Preview mode to prevent accidental changes.
+                      </li>
+                      <li className="px-4 sm:px-5 py-3 text-[var(--text-secondary)]">
+                        <span className="font-medium text-[var(--text-primary)]">
+                          2. Click the ID badge:
+                        </span>{' '}
+                        Select the ID in the card header to open the inline underline editor, type the new ID, and press{' '}
+                        <span className="font-medium text-[var(--text-primary)]">Enter</span> (or blur) to save (
+                        <span className="font-medium text-[var(--text-primary)]">Escape</span> to cancel).
+                      </li>
+                      <li className="px-4 sm:px-5 py-3 text-[var(--text-secondary)]">
+                        <span className="font-medium text-[var(--text-primary)]">
+                          3. Automatic link updates:
+                        </span>{' '}
+                        Renaming an ID atomically rewrites{' '}
+                        <code className="font-mono text-[13px] bg-[var(--surface)] px-1.5 py-0.5 rounded-md text-[var(--text-primary)]">
+                          [[oldId]]
+                        </code>{' '}
+                        and{' '}
+                        <code className="font-mono text-[13px] bg-[var(--surface)] px-1.5 py-0.5 rounded-md text-[var(--text-primary)]">
+                          [[oldId|Alias]]
+                        </code>{' '}
+                        references in other notes, your Workbench draft, and card ordering.
+                      </li>
+                      <li className="px-4 sm:px-5 py-3 text-[var(--text-secondary)]">
+                        <span className="font-medium text-[var(--text-primary)]">
+                          4. Unique &amp; safe characters:
+                        </span>{' '}
+                        Duplicate IDs (case-insensitive) and{' '}
+                        <code className="font-mono text-[13px] bg-[var(--surface)] px-1.5 py-0.5 rounded-md text-[var(--text-primary)]">
+                          [ ] | / \
+                        </code>{' '}
+                        are blocked automatically.
+                      </li>
+                    </ol>
+                  </section>
+
+                  <section className="space-y-3" aria-label="How to organize IDs">
+                    <h3 className="text-sm font-semibold text-[var(--text-secondary)]">
+                      How to Organize IDs
+                    </h3>
+
+                    <div className="rounded-2xl bg-[var(--surface-muted)]/40 divide-y divide-[var(--border)]/50 overflow-hidden">
+                      <div className="hidden sm:grid sm:grid-cols-3 gap-3 px-4 py-2.5 text-xs font-semibold text-[var(--text-secondary)] border-b border-[var(--border)]/60">
+                        <span>Goal</span>
+                        <span>Pattern</span>
+                        <span>Example</span>
+                      </div>
+
+                      {ID_ORGANIZATION_ROWS.map((row) => (
+                        <div
+                          key={row.goal}
+                          className="grid grid-cols-1 sm:grid-cols-3 gap-1.5 sm:gap-3 px-4 py-3 text-sm items-start"
+                        >
+                          <div className="font-medium text-[var(--text-primary)]">
+                            {row.goal}
+                          </div>
+                          <div className="text-[var(--text-secondary)]">
+                            {row.pattern}
+                          </div>
+                          <div className="min-w-0">
+                            <code className="font-mono text-[12.5px] text-[var(--text-primary)] bg-[var(--surface)] px-2 py-0.5 rounded-md inline-block leading-relaxed break-words max-w-full">
+                              {row.example}
+                            </code>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+
+                    <p className="text-xs italic text-[var(--text-secondary)] leading-relaxed px-1">
+                      IDs don&apos;t need to be perfect upfront—use{' '}
+                      <span className="font-medium text-[var(--text-primary)]">
+                        Folgezettel
+                      </span>{' '}
+                      to start, and edit an ID whenever a card clearly belongs under an existing branch.
+                    </p>
+                  </section>
+                </div>
+              )}
+
               {/* Tab 1: Linking */}
               {activeTab === 'linking' && (
                 <div

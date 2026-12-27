@@ -14,6 +14,7 @@ import {
   NOTE_TYPE_META,
   RELATIONSHIP_META,
   sortNotesForDeck,
+  validateNoteId,
 } from '../lib/zettel';
 import {
   CardIdSettings,
@@ -170,6 +171,18 @@ export const QuickCaptureModal: React.FC<QuickCaptureModalProps> = ({
   const tagsInputRef = useRef<HTMLInputElement | null>(null);
   const lastSelectionRef = useRef<{ start: number; end: number } | null>(null);
   const sketchCanvasRef = useRef<SketchCanvasHandle | null>(null);
+  const idInputRef = useRef<HTMLInputElement | null>(null);
+
+  const [placementMode, setPlacementMode] = useState<'new' | 'branch'>('new');
+  const [branchParentId, setBranchParentId] = useState('');
+  const [branchPickerOpen, setBranchPickerOpen] = useState(false);
+  const [branchQuery, setBranchQuery] = useState('');
+  const branchPickerRef = useRef<HTMLDivElement | null>(null);
+  const branchSearchInputRef = useRef<HTMLInputElement | null>(null);
+  const [customId, setCustomId] = useState<string | null>(null);
+  const [isEditingId, setIsEditingId] = useState(false);
+  const [idDraft, setIdDraft] = useState('');
+  const [idError, setIdError] = useState<string | null>(null);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -189,6 +202,14 @@ export const QuickCaptureModal: React.FC<QuickCaptureModalProps> = ({
     setWikiTrigger(null);
     setWikiActiveIndex(0);
     setTypeMenuOpen(false);
+    setPlacementMode('new');
+    setBranchParentId('');
+    setBranchPickerOpen(false);
+    setBranchQuery('');
+    setCustomId(null);
+    setIsEditingId(false);
+    setIdDraft('');
+    setIdError(null);
     lastSelectionRef.current = null;
     requestAnimationFrame(() => {
       if (titleInputRef.current) {
@@ -202,10 +223,32 @@ export const QuickCaptureModal: React.FC<QuickCaptureModalProps> = ({
     setNoteType(nextType);
   };
 
-  const previewId = useMemo(
-    () => generateNoteId(noteType, existingNotes, undefined, idSettings),
-    [noteType, existingNotes, idSettings]
-  );
+  const previewId = useMemo(() => {
+    const parentId =
+      idSettings.format === 'folgezettel' &&
+      placementMode === 'branch' &&
+      branchParentId
+        ? branchParentId
+        : undefined;
+    return generateNoteId(noteType, existingNotes, parentId, idSettings);
+  }, [noteType, existingNotes, idSettings, placementMode, branchParentId]);
+
+  const effectiveId = customId ?? previewId;
+
+  useEffect(() => {
+    if (!branchPickerOpen) return;
+    const handleClickOutside = (e: MouseEvent) => {
+      if (
+        branchPickerRef.current &&
+        !branchPickerRef.current.contains(e.target as Node)
+      ) {
+        setBranchPickerOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    requestAnimationFrame(() => branchSearchInputRef.current?.focus());
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, [branchPickerOpen]);
 
   const sortedTargets = useMemo(
     () =>
@@ -215,6 +258,38 @@ export const QuickCaptureModal: React.FC<QuickCaptureModalProps> = ({
       ),
     [existingNotes, noteOrder]
   );
+
+  const branchParentNote = useMemo(
+    () => sortedTargets.find((n) => n.id === branchParentId) ?? null,
+    [sortedTargets, branchParentId]
+  );
+
+  const branchMatches = useMemo(() => {
+    const q = branchQuery.trim().toLowerCase();
+    const filtered = q
+      ? sortedTargets.filter(
+          (n) =>
+            n.id.toLowerCase().includes(q) ||
+            (n.title || '').toLowerCase().includes(q)
+        )
+      : sortedTargets;
+
+    const scored = q
+      ? [...filtered].sort((a, b) => {
+          const aId = a.id.toLowerCase();
+          const bId = b.id.toLowerCase();
+          const aRank = aId === q ? 0 : aId.startsWith(q) ? 1 : 2;
+          const bRank = bId === q ? 0 : bId.startsWith(q) ? 1 : 2;
+          if (aRank !== bRank) return aRank - bRank;
+          return 0;
+        })
+      : filtered;
+
+    return {
+      total: scored.length,
+      items: scored.slice(0, 10),
+    };
+  }, [sortedTargets, branchQuery]);
 
   const targetNoteOptions = useMemo<Array<TouchSelectOption<string>>>(
     () => [
@@ -555,12 +630,16 @@ export const QuickCaptureModal: React.FC<QuickCaptureModalProps> = ({
       return;
     }
 
-    const generatedId = generateNoteId(
-      noteType,
-      existingNotes,
-      undefined,
-      idSettings
-    );
+    const candidateId = isEditingId ? idDraft : effectiveId;
+    const idValidation = validateNoteId(candidateId, '__new__', existingNotes);
+    if (!idValidation.ok) {
+      setIdError(idValidation.error);
+      setIsEditingId(true);
+      if (!isEditingId) setIdDraft(candidateId);
+      requestAnimationFrame(() => idInputRef.current?.focus());
+      return;
+    }
+    const generatedId = idValidation.newId;
 
     // If saving while sketching with active strokes, auto-export and attach the drawing
     let finalSketches = sketches;
@@ -659,8 +738,8 @@ export const QuickCaptureModal: React.FC<QuickCaptureModalProps> = ({
       >
       {/* Sticky Full-Width Top Bar */}
       <header className="bg-[var(--surface)]/90 backdrop-blur-md shrink-0">
-        {/* Phone (< md): Single-Row Header */}
-        <div className="flex md:hidden items-center justify-between gap-2 px-4 py-2.5 border-b border-[var(--border)]/70">
+        {/* Phone & Portrait iPad (< lg): Single-Row Header */}
+        <div className="flex lg:hidden items-center justify-between gap-2 px-4 py-2.5 border-b border-[var(--border)]/70">
           <button
             type="button"
             onClick={onClose}
@@ -724,8 +803,8 @@ export const QuickCaptureModal: React.FC<QuickCaptureModalProps> = ({
           </button>
         </div>
 
-        {/* Tablet & Desktop (md+): Existing 2-Row / 1-Row Header */}
-        <div className="hidden md:block px-4 sm:px-8 py-3 border-b border-[var(--border)]/70">
+        {/* Wide Tablet & Desktop (lg+): Single-Row Header with Segmented Pill */}
+        <div className="hidden lg:block px-4 sm:px-8 py-3 border-b border-[var(--border)]/70">
           <div className="flex items-center justify-between gap-3">
             {/* Left: Clean Cancel Action (no cramped title beside action) */}
             <div className="flex items-center shrink-0">
@@ -766,11 +845,230 @@ export const QuickCaptureModal: React.FC<QuickCaptureModalProps> = ({
 
       {/* Generous Full-Height Centered Writing Canvas */}
       <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain paper-scroll flex flex-col">
-        <div className="w-full max-w-4xl mx-auto px-5 sm:px-10 py-6 sm:py-8 pb-10 md:pb-[max(1.5rem,env(safe-area-inset-bottom))] flex-1 flex flex-col gap-5">
+        <div className="w-full max-w-4xl mx-auto px-5 sm:px-10 pt-4 sm:pt-4 pb-6 sm:pb-8 pb-10 md:pb-[max(1.5rem,env(safe-area-inset-bottom))] flex-1 flex flex-col gap-5">
           {/* Editorial Title Input */}
           <div className="pb-3 border-b border-[var(--border)]/70">
-            <div className="text-xs font-mono tabular-nums text-[var(--text-muted)] mb-1.5">
-              ID: {previewId}
+            <div className="mb-4 flex flex-col gap-1">
+              <div className="flex flex-wrap sm:flex-nowrap items-center justify-between gap-x-2 gap-y-2 text-xs font-mono tabular-nums text-[var(--text-muted)]">
+                {idSettings.format === 'folgezettel' && (
+                  <>
+                    <div
+                      role="group"
+                      aria-label="Card placement"
+                      className="order-1 inline-flex items-center bg-[var(--surface-muted)] border border-[var(--border)] rounded-lg p-0.5 text-xs font-sans shrink-0"
+                    >
+                      <button
+                        type="button"
+                        aria-pressed={placementMode === 'new'}
+                        onClick={() => {
+                          setPlacementMode('new');
+                          setBranchPickerOpen(false);
+                          setCustomId(null);
+                          setIdError(null);
+                          setIsEditingId(false);
+                        }}
+                        className={`px-2.5 py-1 rounded-md transition-colors cursor-pointer ${
+                          placementMode === 'new'
+                            ? 'bg-[var(--surface)] text-[var(--text-primary)] font-medium border border-[var(--border)]/80 shadow-xs'
+                            : 'border border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--surface)]/50'
+                        }`}
+                      >
+                        New topic
+                      </button>
+                      <button
+                        type="button"
+                        aria-pressed={placementMode === 'branch'}
+                        onClick={() => {
+                          setPlacementMode('branch');
+                          setCustomId(null);
+                          setIdError(null);
+                          setIsEditingId(false);
+                          if (!branchParentId && sortedTargets.length > 0) {
+                            setBranchParentId(sortedTargets[0].id);
+                          }
+                        }}
+                        className={`px-2.5 py-1 rounded-md transition-colors cursor-pointer ${
+                          placementMode === 'branch'
+                            ? 'bg-[var(--surface)] text-[var(--text-primary)] font-medium border border-[var(--border)]/80 shadow-xs'
+                            : 'border border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--surface)]/50'
+                        }`}
+                      >
+                        Follow-up
+                      </button>
+                    </div>
+
+                    {placementMode === 'branch' && (
+                      <div
+                        ref={branchPickerRef}
+                        className="relative order-3 w-full sm:order-2 sm:w-auto font-sans"
+                      >
+                        <button
+                          type="button"
+                          aria-haspopup="listbox"
+                          aria-expanded={branchPickerOpen}
+                          onClick={() => {
+                            setBranchQuery('');
+                            setBranchPickerOpen((prev) => !prev);
+                          }}
+                          className="w-full sm:w-auto inline-flex items-center justify-between sm:justify-start gap-1 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-2 py-1 sm:py-0.5 text-xs text-[var(--text-primary)] sm:max-w-[16rem] hover:border-[var(--border-strong)] transition-colors cursor-pointer"
+                        >
+                          <span className="truncate">
+                            {branchParentNote
+                              ? `${branchParentNote.id} — ${branchParentNote.title || 'Untitled'}`
+                              : 'Pick a card…'}
+                          </span>
+                          <IconChevronDown className="w-3 h-3 shrink-0 text-[var(--text-muted)]" />
+                        </button>
+
+                        {branchPickerOpen && (
+                          <div
+                            onKeyDown={(e) => {
+                              if (e.key === 'Escape') {
+                                e.preventDefault();
+                                e.stopPropagation();
+                                setBranchPickerOpen(false);
+                              }
+                            }}
+                            className="absolute left-0 top-[calc(100%+4px)] z-50 w-72 rounded-xl border border-[var(--border)] bg-[var(--surface)] shadow-[0_16px_40px_-12px_rgba(0,0,0,0.22)] p-1.5"
+                          >
+                            <input
+                              ref={branchSearchInputRef}
+                              type="text"
+                              value={branchQuery}
+                              onChange={(e) => setBranchQuery(e.target.value)}
+                              placeholder="Search by ID or title…"
+                              aria-label="Search parent card"
+                              className="w-full px-2.5 py-1.5 mb-1 text-xs rounded-lg border border-[var(--border)] bg-[var(--surface-muted)]/40 text-[var(--text-primary)] placeholder:text-[var(--text-muted)] outline-none focus:border-[var(--border-strong)] focus:ring-2 focus:ring-[var(--text-primary)]/10"
+                            />
+                            <ul
+                              role="listbox"
+                              aria-label="Parent card options"
+                              className="max-h-56 overflow-y-auto overscroll-contain space-y-0.5"
+                            >
+                              {branchMatches.items.length === 0 ? (
+                                <li className="px-2.5 py-2 text-xs text-[var(--text-muted)]">
+                                  No matching cards.
+                                </li>
+                              ) : (
+                                branchMatches.items.map((n) => {
+                                  const selected = n.id === branchParentId;
+                                  return (
+                                    <li key={n.id} role="option" aria-selected={selected}>
+                                      <button
+                                        type="button"
+                                        onClick={() => {
+                                          setBranchParentId(n.id);
+                                          setCustomId(null);
+                                          setIdError(null);
+                                          setIsEditingId(false);
+                                          setBranchPickerOpen(false);
+                                        }}
+                                        className={`w-full px-2.5 py-1.5 rounded-lg text-left text-xs flex items-center gap-2 transition-colors cursor-pointer ${
+                                          selected
+                                            ? 'bg-[var(--surface-muted)] text-[var(--text-primary)] font-medium'
+                                            : 'text-[var(--text-secondary)] hover:bg-[var(--surface-muted)]/60 hover:text-[var(--text-primary)]'
+                                        }`}
+                                      >
+                                        <span className="font-mono tabular-nums text-[var(--text-muted)] shrink-0">
+                                          {n.id}
+                                        </span>
+                                        <span className="truncate">
+                                          {n.title || 'Untitled'}
+                                        </span>
+                                      </button>
+                                    </li>
+                                  );
+                                })
+                              )}
+                            </ul>
+                            {branchMatches.total > 10 && (
+                              <div className="px-2.5 pt-1.5 pb-0.5 text-[11px] text-[var(--text-muted)] border-t border-[var(--border)]/50 mt-1">
+                                Type to search all {branchMatches.total} notes…
+                              </div>
+                            )}
+                          </div>
+                        )}
+                      </div>
+                    )}
+                  </>
+                )}
+
+                <div className="order-2 sm:order-3 sm:ml-auto flex items-center gap-1 shrink-0">
+                  <span>ID:</span>
+                  {isEditingId ? (
+                    <input
+                      ref={idInputRef}
+                      type="text"
+                      value={idDraft}
+                      aria-label="Edit note ID"
+                      onChange={(e) => {
+                        const nextVal = e.target.value;
+                        setIdDraft(nextVal);
+                        const validation = validateNoteId(nextVal, '__new__', existingNotes);
+                        setIdError(validation.ok ? null : validation.error);
+                      }}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter') {
+                          e.preventDefault();
+                          const validation = validateNoteId(idDraft, '__new__', existingNotes);
+                          if (!validation.ok) {
+                            setIdError(validation.error);
+                            return;
+                          }
+                          setCustomId(validation.newId === previewId ? null : validation.newId);
+                          setIdError(null);
+                          setIsEditingId(false);
+                        } else if (e.key === 'Escape') {
+                          e.preventDefault();
+                          setIdDraft(effectiveId);
+                          setIdError(null);
+                          setIsEditingId(false);
+                        }
+                      }}
+                      onBlur={() => {
+                        const validation = validateNoteId(idDraft, '__new__', existingNotes);
+                        if (!validation.ok) {
+                          setIdError(validation.error);
+                          return;
+                        }
+                        setCustomId(validation.newId === previewId ? null : validation.newId);
+                        setIdError(null);
+                        setIsEditingId(false);
+                      }}
+                      className={`bg-transparent border-0 border-b rounded-none px-0.5 py-0 outline-none font-mono text-xs tabular-nums text-[var(--text-primary)] min-w-[3.5rem] max-w-[10rem] w-24 ${
+                        idError
+                          ? 'border-red-500/70 focus:border-red-500'
+                          : 'border-[var(--border)] focus:border-[var(--accent)]'
+                      }`}
+                    />
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setIdDraft(effectiveId);
+                        setIdError(null);
+                        setIsEditingId(true);
+                        requestAnimationFrame(() => {
+                          idInputRef.current?.focus();
+                          idInputRef.current?.select();
+                        });
+                      }}
+                      title="Click to edit note ID"
+                      className="font-mono text-xs tabular-nums text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:underline underline-offset-2 transition-colors cursor-pointer"
+                    >
+                      {effectiveId}
+                    </button>
+                  )}
+                </div>
+              </div>
+              {idError && (
+                <span
+                  role="alert"
+                  className="text-[11px] leading-tight text-red-600 dark:text-red-400"
+                >
+                  {idError}
+                </span>
+              )}
             </div>
             <label htmlFor="capture-title" className="sr-only">
               Note Title

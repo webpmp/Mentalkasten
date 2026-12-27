@@ -45,6 +45,7 @@ import {
   generateNoteId,
   migrateNoteIds,
   normalizeTag,
+  renameNoteId,
   sortNotesForDeck,
 } from './lib/zettel';
 import {
@@ -619,6 +620,33 @@ export default function App() {
     [state.notes.length, showToast]
   );
 
+  const handleRenameNoteId = useCallback(
+    (oldId: string, newId: string): { ok: boolean; error?: string } => {
+      const result = renameNoteId({
+        notes: state.notes,
+        noteOrder: state.noteOrder,
+        selectedNoteId: state.selectedNoteId,
+        draft: state.draft,
+        oldId,
+        rawNewId: newId,
+      });
+      if (!result.ok) {
+        return { ok: false, error: result.error };
+      }
+      if (result.changed) {
+        setState((prev) => ({
+          ...prev,
+          notes: result.notes,
+          noteOrder: result.noteOrder,
+          selectedNoteId: result.selectedNoteId,
+          draft: result.draft,
+        }));
+      }
+      return { ok: true };
+    },
+    [state.notes, state.noteOrder, state.selectedNoteId, state.draft]
+  );
+
   const handleRenameTag = useCallback(
     (oldTag: string, rawNewTag: string) => {
       const nextTag = normalizeTag(rawNewTag);
@@ -972,6 +1000,7 @@ export default function App() {
                   onFilterChange={handleSetRolodexFilter}
                   onSelectNote={handleSelectNote}
                   onUpdateNote={handleUpdateNote}
+                  onRenameNoteId={handleRenameNoteId}
                   onAddLink={handleAddLink}
                   onRemoveLink={handleRemoveLink}
                   onDeleteNote={handleDeleteNote}
@@ -997,6 +1026,7 @@ export default function App() {
                   onSelectNote={handleSelectNote}
                   onReorderNotes={handleReorderNotes}
                   onUpdateNote={handleUpdateNote}
+                  onRenameNoteId={handleRenameNoteId}
                   onAddLink={handleAddLink}
                   onRemoveLink={handleRemoveLink}
                   onDeleteNote={handleDeleteNote}

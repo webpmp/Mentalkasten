@@ -30,6 +30,7 @@ import {
   getBacklinks,
   NOTE_TYPE_META,
   RELATIONSHIP_META,
+  validateNoteId,
 } from '../lib/zettel';
 import { LinkRelationship, Note, NoteSketch, NoteType, PrintOptions } from '../types/note';
 import { MarkdownView } from './MarkdownView';
@@ -54,6 +55,7 @@ interface NoteCardEditorProps {
   note: Note;
   allNotes: Note[];
   onUpdateNote: (id: string, patch: Partial<Note>) => void;
+  onRenameNoteId?: (oldId: string, newId: string) => { ok: boolean; error?: string };
   onAddLink: (sourceId: string, targetId: string, relationship: LinkRelationship) => void;
   onRemoveLink: (sourceId: string, targetId: string) => void;
   onDeleteNote: (id: string) => void;
@@ -125,6 +127,7 @@ export const NoteCardEditor: React.FC<NoteCardEditorProps> = ({
   note,
   allNotes,
   onUpdateNote,
+  onRenameNoteId,
   onAddLink,
   onRemoveLink,
   onDeleteNote,
@@ -143,6 +146,10 @@ export const NoteCardEditor: React.FC<NoteCardEditorProps> = ({
 }) => {
   const [bodyMode, setBodyMode] = useState<CardBodyMode>('preview');
   const [isBodyFocused, setIsBodyFocused] = useState(false);
+  const [isEditingId, setIsEditingId] = useState(false);
+  const [idDraft, setIdDraft] = useState(note.id);
+  const [idError, setIdError] = useState<string | null>(null);
+  const idInputRef = useRef<HTMLInputElement | null>(null);
   const [moreMenuOpen, setMoreMenuOpen] = useState(false);
   const [metadataOpen, setMetadataOpen] = useState(false);
   const [showLinkPicker, setShowLinkPicker] = useState(false);
@@ -287,6 +294,9 @@ export const NoteCardEditor: React.FC<NoteCardEditorProps> = ({
     setWikiQuery('');
     setWikiAlias('');
     setTagDraft('');
+    setIsEditingId(false);
+    setIdDraft(note.id);
+    setIdError(null);
     lastSelectionRef.current = null;
     previewTapRef.current = null;
     preSketchModeRef.current = 'preview';
@@ -1155,8 +1165,95 @@ export const NoteCardEditor: React.FC<NoteCardEditorProps> = ({
           }`}
         >
           {bodyMode !== 'sketch' && (
-            <div className="font-mono text-xs tabular-nums text-[var(--text-muted)] mb-1 select-all">
-              {note.id}
+            <div className="mb-1">
+              {bodyMode === 'edit' && isEditingId && onRenameNoteId ? (
+                <div className="flex flex-col gap-1">
+                  <div className="flex items-center gap-1.5">
+                    <input
+                      ref={idInputRef}
+                      type="text"
+                      value={idDraft}
+                      aria-label="Edit note ID"
+                      onChange={(e) => {
+                        const nextVal = e.target.value;
+                        setIdDraft(nextVal);
+                        const validation = validateNoteId(nextVal, note.id, allNotes);
+                        setIdError(validation.ok ? null : validation.error);
+                      }}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter') {
+                          e.preventDefault();
+                          const validation = validateNoteId(idDraft, note.id, allNotes);
+                          if (!validation.ok) {
+                            setIdError(validation.error);
+                            return;
+                          }
+                          const res = onRenameNoteId(note.id, idDraft);
+                          if (res.ok) {
+                            setIsEditingId(false);
+                            setIdError(null);
+                          } else {
+                            setIdError(res.error ?? 'Invalid ID.');
+                          }
+                        } else if (e.key === 'Escape') {
+                          e.preventDefault();
+                          setIdDraft(note.id);
+                          setIdError(null);
+                          setIsEditingId(false);
+                        }
+                      }}
+                      onBlur={() => {
+                        const validation = validateNoteId(idDraft, note.id, allNotes);
+                        if (!validation.ok) {
+                          setIdError(validation.error);
+                          return;
+                        }
+                        const res = onRenameNoteId(note.id, idDraft);
+                        if (res.ok) {
+                          setIsEditingId(false);
+                          setIdError(null);
+                        } else {
+                          setIdError(res.error ?? 'Invalid ID.');
+                        }
+                      }}
+                      className={`bg-transparent border-0 border-b rounded-none px-0.5 py-0 outline-none font-mono text-xs tabular-nums text-[var(--text-primary)] min-w-[3.5rem] max-w-[10rem] w-24 ${
+                        idError
+                          ? 'border-red-500/70 focus:border-red-500'
+                          : 'border-[var(--border)] focus:border-[var(--accent)]'
+                      }`}
+                    />
+                  </div>
+                  {idError && (
+                    <span
+                      role="alert"
+                      className="text-[11px] leading-tight text-[var(--danger)]"
+                    >
+                      {idError}
+                    </span>
+                  )}
+                </div>
+              ) : bodyMode === 'edit' && onRenameNoteId ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIdDraft(note.id);
+                    setIdError(null);
+                    setIsEditingId(true);
+                    requestAnimationFrame(() => {
+                      idInputRef.current?.focus();
+                      idInputRef.current?.select();
+                    });
+                  }}
+                  title="Click to edit note ID"
+                  className="font-mono text-xs tabular-nums text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:underline underline-offset-2 transition-colors cursor-pointer"
+                >
+                  {note.id}
+                </button>
+              ) : (
+                <div className="font-mono text-xs tabular-nums text-[var(--text-muted)] select-all">
+                  {note.id}
+                </div>
+              )}
             </div>
           )}
           {bodyMode === 'sketch' ? null : bodyMode === 'preview' ? (

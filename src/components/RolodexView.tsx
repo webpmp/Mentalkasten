@@ -28,6 +28,7 @@ interface RolodexViewProps {
   onFilterChange: (filter: 'all' | NoteType) => void;
   onSelectNote: (id: string) => void;
   onUpdateNote: (id: string, patch: Partial<Note>) => void;
+  onRenameNoteId?: (oldId: string, newId: string) => { ok: boolean; error?: string };
   onAddLink: (sourceId: string, targetId: string, relationship: LinkRelationship) => void;
   onRemoveLink: (sourceId: string, targetId: string) => void;
   onDeleteNote: (id: string) => void;
@@ -168,6 +169,7 @@ export const RolodexView: React.FC<RolodexViewProps> = ({
   onFilterChange,
   onSelectNote,
   onUpdateNote,
+  onRenameNoteId,
   onAddLink,
   onRemoveLink,
   onDeleteNote,
@@ -980,6 +982,7 @@ export const RolodexView: React.FC<RolodexViewProps> = ({
                                 note={note}
                                 allNotes={notes}
                                 onUpdateNote={onUpdateNote}
+                                onRenameNoteId={onRenameNoteId}
                                 onAddLink={onAddLink}
                                 onRemoveLink={onRemoveLink}
                                 onDeleteNote={onDeleteNote}
