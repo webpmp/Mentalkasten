@@ -848,7 +848,7 @@ export const NoteCardEditor: React.FC<NoteCardEditorProps> = ({
             triggerPrefix={
               <NoteTypeIcon type={note.type} className="w-4 h-4" inheritColor />
             }
-            triggerClassName={`inline-flex items-center justify-between gap-2 pl-3 pr-2.5 min-h-[40px] rounded-lg border text-sm font-medium transition-colors cursor-pointer whitespace-nowrap focus:outline-none focus:ring-2 focus:ring-[var(--text-primary)]/15 ${meta.badgeClass}`}
+            triggerClassName="inline-flex items-center justify-between gap-2 pl-3 pr-2.5 min-h-[40px] rounded-lg border text-sm font-medium transition-colors cursor-pointer whitespace-nowrap focus:outline-none focus:ring-2 focus:ring-[var(--text-primary)]/15 bg-[var(--surface-muted)]/60 border-[var(--border)] text-[var(--text-primary)] hover:bg-[var(--surface-muted)]"
           />
 
           {note.status === 'archived' && (
@@ -1154,6 +1154,11 @@ export const NoteCardEditor: React.FC<NoteCardEditorProps> = ({
               : 'min-h-[340px] pt-6 pb-5'
           }`}
         >
+          {bodyMode !== 'sketch' && (
+            <div className="font-mono text-xs tabular-nums text-[var(--text-muted)] mb-1 select-all">
+              {note.id}
+            </div>
+          )}
           {bodyMode === 'sketch' ? null : bodyMode === 'preview' ? (
             <h2
               onPointerDown={handlePreviewPointerDown}

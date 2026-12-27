@@ -8,45 +8,43 @@ interface NamingHelpSheetProps {
   onClose: () => void;
 }
 
+type GuideTab = 'linking' | 'naming' | 'tags';
+
+const GUIDE_TABS: Array<{ id: GuideTab; label: string }> = [
+  { id: 'naming', label: 'Naming' },
+  { id: 'linking', label: 'Linking' },
+  { id: 'tags', label: 'Tags' },
+];
+
 const NAMING_TEMPLATES: Array<{
   type: string;
   template: string;
   examples: string[];
 }> = [
   {
-    type: 'Permanent (Idea / Claim)',
+    type: 'Permanent',
     template: '[Subject] + [Verb] + [Effect]',
-    examples: [
-      'Constraints boost creativity',
-      'Context switching kills deep work',
-      'Small batches reduce cycle time',
-    ],
+    examples: ['Constraints boost creativity', 'Small batches reduce cycle time'],
   },
   {
-    type: 'Concept / Definition',
+    type: 'Concept',
     template: '[Core Noun Phrase]',
-    examples: ['Pairwise comparison', 'Opportunity cost', 'Atomic note'],
+    examples: ['Pairwise comparison', 'Atomic note'],
   },
   {
-    type: 'Structure / Hub Note',
-    template: 'MOC - [Broad Topic]  or  § [Topic]',
+    type: 'Structure / Hub',
+    template: 'MOC - [Broad Topic] or § [Topic]',
     examples: ['MOC - DesignOps', '§ Systems Thinking'],
   },
   {
-    type: 'Literature / Source Note',
+    type: 'Literature',
     template: '@[AuthorYear] - [Short Title]',
-    examples: [
-      '@Luhmann1981 - Communicating with Slip Boxes',
-      '@Ahrens2017 - How to Take Smart Notes',
-    ],
+    examples: ['@Ahrens2017 - How to Take Smart Notes'],
   },
   {
-    type: 'Process / Framework',
+    type: 'Process',
     template: '[Action] - [Target]',
-    examples: [
-      'Triage - Incoming design requests',
-      'Audit - Accessibility checklist',
-    ],
+    examples: ['Triage - Incoming design requests', 'Audit - Accessibility checklist'],
   },
 ];
 
@@ -54,6 +52,7 @@ export const NamingHelpSheet: React.FC<NamingHelpSheetProps> = ({
   isOpen,
   onClose,
 }) => {
+  const [activeTab, setActiveTab] = useState<GuideTab>('naming');
   const [dragY, setDragY] = useState(0);
   const [isDragging, setIsDragging] = useState(false);
   const dragStartYRef = useRef<number | null>(null);
@@ -62,6 +61,33 @@ export const NamingHelpSheet: React.FC<NamingHelpSheetProps> = ({
   const dismissTimerRef = useRef<number | null>(null);
   const scrollBodyRef = useRef<HTMLDivElement | null>(null);
   const headerRef = useRef<HTMLDivElement | null>(null);
+  const tabRefs = useRef<Record<GuideTab, HTMLButtonElement | null>>({
+    linking: null,
+    naming: null,
+    tags: null,
+  });
+
+  const handleSelectTab = (tab: GuideTab) => {
+    setActiveTab(tab);
+    if (scrollBodyRef.current) {
+      scrollBodyRef.current.scrollTop = 0;
+    }
+  };
+
+  const handleTabKeyDown = (
+    e: React.KeyboardEvent<HTMLButtonElement>,
+    index: number
+  ) => {
+    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+    e.preventDefault();
+    const nextIndex =
+      e.key === 'ArrowRight'
+        ? (index + 1) % GUIDE_TABS.length
+        : (index - 1 + GUIDE_TABS.length) % GUIDE_TABS.length;
+    const nextTab = GUIDE_TABS[nextIndex].id;
+    handleSelectTab(nextTab);
+    tabRefs.current[nextTab]?.focus();
+  };
 
   // Close on Escape and lock background scroll while open
   useEffect(() => {
@@ -74,6 +100,7 @@ export const NamingHelpSheet: React.FC<NamingHelpSheetProps> = ({
       dragYRef.current = 0;
       setIsDragging(false);
       dragStartYRef.current = null;
+      setActiveTab('naming');
       return;
     }
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -181,7 +208,7 @@ export const NamingHelpSheet: React.FC<NamingHelpSheetProps> = ({
     <AnimatePresence>
       {isOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-6 no-print"
+          className="fixed inset-0 z-50 flex items-end sm:items-start justify-center sm:p-6 sm:pt-[10vh] no-print"
           role="dialog"
           aria-modal="true"
           aria-labelledby="naming-help-sheet-title"
@@ -218,8 +245,8 @@ export const NamingHelpSheet: React.FC<NamingHelpSheetProps> = ({
             }}
             className="relative z-10 w-full max-w-3xl max-h-[85dvh] flex flex-col rounded-t-3xl sm:rounded-3xl bg-[var(--surface)] shadow-[0_24px_64px_-16px_rgba(0,0,0,0.28)] overflow-hidden"
           >
-            {/* Mobile Grab Handle + Swipeable Header */}
-            <div ref={headerRef} className="shrink-0 touch-pan-x">
+            {/* Mobile Grab Handle + Swipeable Header + Tabs */}
+            <div ref={headerRef} className="shrink-0 touch-pan-x border-b border-[var(--border)]/50">
               <div className="sm:hidden flex justify-center pt-3 pb-1">
                 <span
                   className="w-10 h-1 rounded-full bg-[var(--border-strong)]/70"
@@ -228,7 +255,7 @@ export const NamingHelpSheet: React.FC<NamingHelpSheetProps> = ({
               </div>
 
               {/* Sheet Header */}
-              <div className="px-6 sm:px-7 pt-4 pb-4 border-b border-[var(--border)]/50 flex items-center justify-between gap-3">
+              <div className="px-6 sm:px-7 pt-4 pb-3 flex items-center justify-between gap-3">
                 <h2
                   id="naming-help-sheet-title"
                   className="text-lg font-semibold text-[var(--text-primary)] truncate leading-snug"
@@ -245,6 +272,40 @@ export const NamingHelpSheet: React.FC<NamingHelpSheetProps> = ({
                   <IconX className="w-5 h-5" stroke={1.75} />
                 </button>
               </div>
+
+              {/* Segmented Tab Bar */}
+              <div
+                role="tablist"
+                aria-label="Guide sections"
+                className="px-6 sm:px-7 pb-3 flex items-center gap-1"
+              >
+                {GUIDE_TABS.map((tab, index) => {
+                  const isActive = activeTab === tab.id;
+                  return (
+                    <button
+                      key={tab.id}
+                      ref={(el) => {
+                        tabRefs.current[tab.id] = el;
+                      }}
+                      id={`guide-tab-${tab.id}`}
+                      type="button"
+                      role="tab"
+                      aria-selected={isActive}
+                      aria-controls={`guide-panel-${tab.id}`}
+                      tabIndex={isActive ? 0 : -1}
+                      onClick={() => handleSelectTab(tab.id)}
+                      onKeyDown={(e) => handleTabKeyDown(e, index)}
+                      className={`px-4 min-h-[40px] rounded-xl text-sm transition-colors cursor-pointer whitespace-nowrap ${
+                        isActive
+                          ? 'bg-[var(--surface-muted)] text-[var(--text-primary)] font-medium'
+                          : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-muted)]/40'
+                      }`}
+                    >
+                      {tab.label}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
 
             {/* Scrollable Body */}
@@ -252,191 +313,183 @@ export const NamingHelpSheet: React.FC<NamingHelpSheetProps> = ({
               ref={scrollBodyRef}
               onWheel={(e) => e.stopPropagation()}
               onTouchMove={(e) => e.stopPropagation()}
-              className="flex-1 min-h-0 overflow-y-auto overscroll-contain paper-scroll px-6 sm:px-7 py-6 space-y-8 pb-[calc(1.75rem+env(safe-area-inset-bottom))]"
+              className="flex-1 min-h-0 overflow-y-auto overscroll-contain paper-scroll px-6 sm:px-7 py-5 pb-[calc(1.75rem+env(safe-area-inset-bottom))]"
             >
-              {/* 1. Inline Linking Quick Guide */}
-              <section className="space-y-3" aria-label="Inline linking quick guide">
-                <h3 className="text-sm font-semibold text-[var(--text-secondary)]">
-                  Inline Linking Quick Guide
-                </h3>
+              {/* Tab 1: Linking */}
+              {activeTab === 'linking' && (
+                <div
+                  id="guide-panel-linking"
+                  role="tabpanel"
+                  aria-labelledby="guide-tab-linking"
+                  className="space-y-3"
+                >
+                  <h3 className="text-sm font-semibold text-[var(--text-secondary)]">
+                    Inline Linking
+                  </h3>
 
-                <div className="rounded-2xl bg-[var(--surface-muted)]/45 p-4 sm:p-5 space-y-4">
-                  <div className="space-y-1.5">
-                    <div className="text-xs font-medium text-[var(--text-secondary)]">
-                      Link directly in a sentence
+                  <div className="rounded-2xl bg-[var(--surface-muted)]/40 p-4 sm:p-5 space-y-4">
+                    <div className="space-y-1.5">
+                      <div className="text-xs font-medium text-[var(--text-secondary)]">
+                        Direct link
+                      </div>
+                      <p className="text-[15px] leading-relaxed text-[var(--text-primary)]">
+                        “This fails when teams over-index on velocity, which creates{' '}
+                        <code className="font-mono text-[13.5px] bg-[var(--surface)] px-1.5 py-0.5 rounded-md text-[var(--text-primary)]">
+                          [[Technical Debt]]
+                        </code>
+                        .”
+                      </p>
                     </div>
-                    <p className="text-[15px] leading-relaxed text-[var(--text-primary)]">
-                      “This fails when teams over-index on velocity, which creates{' '}
-                      <code className="font-mono text-[13.5px] bg-[var(--surface)] px-1.5 py-0.5 rounded-md text-[var(--text-primary)]">
-                        [[Technical Debt]]
-                      </code>
-                      .”
-                    </p>
-                  </div>
 
-                  <div className="pt-3 border-t border-[var(--border)]/50 space-y-1.5">
-                    <div className="text-xs font-medium text-[var(--text-secondary)]">
-                      Use an alias for natural phrasing
+                    <div className="pt-3 border-t border-[var(--border)]/50 space-y-1.5">
+                      <div className="text-xs font-medium text-[var(--text-secondary)]">
+                        Alias link
+                      </div>
+                      <p className="text-[14px] leading-relaxed text-[var(--text-primary)]">
+                        <code className="font-mono text-[13px] bg-[var(--surface)] px-2 py-1 rounded-md text-[var(--text-primary)] break-all">
+                          [[Full Note Title That Is Very Specific|short alias]]
+                        </code>
+                      </p>
+                      <p className="text-sm text-[var(--text-secondary)] leading-relaxed pt-0.5">
+                        Renders as{' '}
+                        <span className="font-medium text-[var(--text-primary)] bg-[var(--surface)] px-1.5 py-0.5 rounded-md underline decoration-[var(--border-strong)] underline-offset-2">
+                          short alias
+                        </span>
+                        .
+                      </p>
                     </div>
-                    <p className="text-[14px] leading-relaxed text-[var(--text-primary)]">
-                      <code className="font-mono text-[13px] bg-[var(--surface)] px-2 py-1 rounded-md text-[var(--text-primary)] break-all">
-                        [[Full Note Title That Is Very Specific|short alias]]
-                      </code>
-                    </p>
-                    <p className="text-sm text-[var(--text-secondary)] leading-relaxed pt-0.5">
-                      Preview renders only{' '}
-                      <span className="font-medium text-[var(--text-primary)] bg-[var(--surface)] px-1.5 py-0.5 rounded-md underline decoration-[var(--border-strong)] underline-offset-2">
-                        short alias
-                      </span>{' '}
-                      as a clickable link to the target card. Type{' '}
-                      <code className="font-mono text-[12.5px] bg-[var(--surface)] px-1.5 py-0.5 rounded">
-                        [[
-                      </code>{' '}
-                      or tap <span className="font-medium text-[var(--text-primary)]">the link icon in the editor toolbar</span>{' '}
-                      at any cursor position—or highlight text first to turn it into an alias.
-                    </p>
                   </div>
-                </div>
-              </section>
 
-              {/* 2. Zettelkasten Naming Templates Table */}
-              <section className="space-y-3" aria-label="Zettelkasten naming templates">
-                <h3 className="text-sm font-semibold text-[var(--text-secondary)]">
-                  Zettelkasten Naming Templates
-                </h3>
-
-                <div className="rounded-2xl bg-[var(--surface-muted)]/40 overflow-hidden">
-                  <div className="overflow-x-auto paper-scroll">
-                    <table className="w-full min-w-[600px] text-left border-collapse">
-                      <thead>
-                        <tr className="border-b border-[var(--border)]/60 text-xs font-semibold text-[var(--text-secondary)]">
-                          <th className="py-3 px-4 w-[28%]">Note Type</th>
-                          <th className="py-3 px-4 w-[32%]">Template</th>
-                          <th className="py-3 px-4 w-[40%]">Examples</th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-[var(--border)]/50 text-sm">
-                        {NAMING_TEMPLATES.map((row) => (
-                          <tr key={row.type} className="align-top">
-                            <td className="py-3.5 px-4 font-medium text-[var(--text-primary)]">
-                              {row.type}
-                            </td>
-                            <td className="py-3.5 px-4">
-                              <code className="font-mono text-[12.5px] text-[var(--text-primary)] bg-[var(--surface)] px-2 py-0.5 rounded-md inline-block leading-relaxed">
-                                {row.template}
-                              </code>
-                            </td>
-                            <td className="py-3.5 px-4 text-[var(--text-secondary)] leading-relaxed">
-                              <ul className="space-y-1">
-                                {row.examples.map((ex) => (
-                                  <li key={ex}>{ex}</li>
-                                ))}
-                              </ul>
-                            </td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
-                </div>
-              </section>
-
-              {/* 3. Title Rules (3–6 Words) */}
-              <section className="space-y-3" aria-label="Title rules">
-                <h3 className="text-sm font-semibold text-[var(--text-secondary)]">
-                  Title Rules (3–6 Words)
-                </h3>
-
-                <ol className="rounded-2xl bg-[var(--surface-muted)]/40 divide-y divide-[var(--border)]/50 overflow-hidden text-[15px] leading-relaxed">
-                  <li className="px-4 sm:px-5 py-3.5 text-[var(--text-secondary)]">
-                    <span className="font-medium text-[var(--text-primary)]">
-                      Drop filler starters:
-                    </span>{' '}
-                    Cut “How to…”, “Why…”, “Thoughts on…”, and “The importance of…”.
-                  </li>
-                  <li className="px-4 sm:px-5 py-3.5 text-[var(--text-secondary)]">
-                    <span className="font-medium text-[var(--text-primary)]">
-                      Use strong single verbs:
-                    </span>{' '}
-                    Replace “leads to an increase in” with{' '}
-                    <em className="text-[var(--text-primary)]">drives</em>,{' '}
-                    <em className="text-[var(--text-primary)]">blocks</em>,{' '}
-                    <em className="text-[var(--text-primary)]">reduces</em>, or{' '}
-                    <em className="text-[var(--text-primary)]">enables</em>.
-                  </li>
-                  <li className="px-4 sm:px-5 py-3.5 text-[var(--text-secondary)]">
-                    <span className="font-medium text-[var(--text-primary)]">
-                      Run the sentence test:
-                    </span>{' '}
-                    Read “This works because{' '}
-                    <code className="font-mono text-[13px] bg-[var(--surface)] px-1.5 py-0.5 rounded text-[var(--text-primary)]">
-                      [[Your Title]]
-                    </code>
-                    .” If it sounds clunky, trim words or use an alias:{' '}
-                    <code className="font-mono text-[13px] bg-[var(--surface)] px-1.5 py-0.5 rounded text-[var(--text-primary)]">
-                      [[Full Note Title|short alias]]
-                    </code>
-                    .
-                  </li>
-                  <li className="px-4 sm:px-5 py-3.5 text-[var(--text-secondary)]">
-                    <span className="font-medium text-[var(--text-primary)]">
-                      Optional timestamp ID:
-                    </span>{' '}
-                    Prepend{' '}
-                    <code className="font-mono text-[13px] tabular-nums bg-[var(--surface)] px-1.5 py-0.5 rounded text-[var(--text-primary)]">
-                      YYYYMMDDHHMM
+                  <p className="text-xs text-[var(--text-secondary)] leading-relaxed px-1">
+                    Type{' '}
+                    <code className="font-mono text-[12px] bg-[var(--surface-muted)] px-1.5 py-0.5 rounded text-[var(--text-primary)]">
+                      [[
                     </code>{' '}
-                    (e.g.,{' '}
-                    <code className="font-mono text-[13px] tabular-nums bg-[var(--surface)] px-1.5 py-0.5 rounded text-[var(--text-primary)]">
-                      202612231100 Constraints boost creativity
-                    </code>
-                    ) for chronological sorting.
-                  </li>
-                </ol>
-              </section>
+                    or tap the link icon to insert a link. Highlight text first to turn it into an alias.
+                  </p>
+                </div>
+              )}
 
-              {/* Tags & Connections Best Practices */}
-              <section className="space-y-3">
-                <h3 className="text-sm font-semibold text-[var(--text-primary)]">
-                  Tags &amp; Connections Best Practices
-                </h3>
+              {/* Tab 2: Naming */}
+              {activeTab === 'naming' && (
+                <div
+                  id="guide-panel-naming"
+                  role="tabpanel"
+                  aria-labelledby="guide-tab-naming"
+                  className="space-y-6"
+                >
+                  <section className="space-y-3" aria-label="Naming templates">
+                    <h3 className="text-sm font-semibold text-[var(--text-secondary)]">
+                      Naming Templates
+                    </h3>
 
-                <ul className="rounded-2xl bg-[var(--surface-muted)]/40 divide-y divide-[var(--border)]/50 overflow-hidden text-[15px] leading-relaxed">
-                  <li className="px-4 sm:px-5 py-3.5 text-[var(--text-secondary)]">
-                    <span className="font-medium text-[var(--text-primary)]">
-                      Tags (1–3 max):
-                    </span>{' '}
-                    Keep tags tight so notes stay scannable and fit cleanly on printed index
-                    cards. Aim for 2–3 high-signal entry points per note rather than cataloging
-                    every keyword.
-                  </li>
-                  <li className="px-4 sm:px-5 py-3.5 text-[var(--text-secondary)]">
-                    <span className="font-medium text-[var(--text-primary)]">
-                      Connections (no hard limit):
-                    </span>{' '}
-                    Regular permanent notes typically hold{' '}
-                    <strong className="font-medium text-[var(--text-primary)]">
-                      2–5 direct links
-                    </strong>
-                    . Because atomic notes stay focused on one idea, they naturally self-limit—if
-                    a standard note collects 15–20+ links, consider splitting it.
-                  </li>
-                  <li className="px-4 sm:px-5 py-3.5 text-[var(--text-secondary)]">
-                    <span className="font-medium text-[var(--text-primary)]">
-                      Hub &amp; Structure Notes:
-                    </span>{' '}
-                    Maps of content or structure notes are designed to act as tables of contents,
-                    so dozens of organized links on a hub note is completely normal.
-                  </li>
-                  <li className="px-4 sm:px-5 py-3.5 text-[var(--text-secondary)]">
-                    <span className="font-medium text-[var(--text-primary)]">
-                      Meaning over count:
-                    </span>{' '}
-                    Link only when there is a clear relationship (supports, disagrees, extends, or
-                    relates)—not just because two notes share a word.
-                  </li>
-                </ul>
-              </section>
+                    <div className="rounded-2xl bg-[var(--surface-muted)]/40 divide-y divide-[var(--border)]/50 overflow-hidden">
+                      <div className="hidden sm:grid sm:grid-cols-3 gap-3 px-4 py-2.5 text-xs font-semibold text-[var(--text-secondary)] border-b border-[var(--border)]/60">
+                        <span>Note Type</span>
+                        <span>Template</span>
+                        <span>Examples</span>
+                      </div>
+
+                      {NAMING_TEMPLATES.map((row) => (
+                        <div
+                          key={row.type}
+                          className="grid grid-cols-1 sm:grid-cols-3 gap-1.5 sm:gap-3 px-4 py-3 text-sm items-start"
+                        >
+                          <div className="font-medium text-[var(--text-primary)]">
+                            {row.type}
+                          </div>
+                          <div className="min-w-0">
+                            <code className="font-mono text-[12.5px] text-[var(--text-primary)] bg-[var(--surface)] px-2 py-0.5 rounded-md inline-block leading-relaxed break-words max-w-full">
+                              {row.template}
+                            </code>
+                          </div>
+                          <div className="text-xs sm:text-sm text-[var(--text-secondary)] leading-relaxed space-y-0.5">
+                            {row.examples.map((ex) => (
+                              <div key={ex}>{ex}</div>
+                            ))}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </section>
+
+                  <section className="space-y-3" aria-label="Title rules">
+                    <h3 className="text-sm font-semibold text-[var(--text-secondary)]">
+                      Title Rules (3–6 Words)
+                    </h3>
+
+                    <ol className="rounded-2xl bg-[var(--surface-muted)]/40 divide-y divide-[var(--border)]/50 overflow-hidden text-[15px] leading-relaxed">
+                      <li className="px-4 sm:px-5 py-3 text-[var(--text-secondary)]">
+                        <span className="font-medium text-[var(--text-primary)]">
+                          1. Drop filler starters:
+                        </span>{' '}
+                        Cut “How to…”, “Why…”, “Thoughts on…”, and “The importance of…”.
+                      </li>
+                      <li className="px-4 sm:px-5 py-3 text-[var(--text-secondary)]">
+                        <span className="font-medium text-[var(--text-primary)]">
+                          2. Use strong single verbs:
+                        </span>{' '}
+                        Prefer <em className="text-[var(--text-primary)]">drives</em>,{' '}
+                        <em className="text-[var(--text-primary)]">blocks</em>,{' '}
+                        <em className="text-[var(--text-primary)]">reduces</em>, or{' '}
+                        <em className="text-[var(--text-primary)]">enables</em>.
+                      </li>
+                      <li className="px-4 sm:px-5 py-3 text-[var(--text-secondary)]">
+                        <span className="font-medium text-[var(--text-primary)]">
+                          3. Run the sentence test:
+                        </span>{' '}
+                        If a title reads awkwardly inside a sentence, trim words or use a link alias.
+                      </li>
+                    </ol>
+                  </section>
+                </div>
+              )}
+
+              {/* Tab 3: Tags */}
+              {activeTab === 'tags' && (
+                <section
+                  id="guide-panel-tags"
+                  role="tabpanel"
+                  aria-labelledby="guide-tab-tags"
+                  aria-label="Tags and connections best practices"
+                  className="space-y-3"
+                >
+                  <h3 className="text-sm font-semibold text-[var(--text-secondary)]">
+                    Tags &amp; Connections Best Practices
+                  </h3>
+
+                  <ul className="rounded-2xl bg-[var(--surface-muted)]/40 divide-y divide-[var(--border)]/50 overflow-hidden text-[15px] leading-relaxed">
+                    <li className="px-4 sm:px-5 py-3.5 text-[var(--text-secondary)]">
+                      <span className="font-medium text-[var(--text-primary)]">
+                        Tags (1–3 max):
+                      </span>{' '}
+                      Aim for 2–3 high-signal entry points so cards stay scannable and fit printed index cards.
+                    </li>
+                    <li className="px-4 sm:px-5 py-3.5 text-[var(--text-secondary)]">
+                      <span className="font-medium text-[var(--text-primary)]">
+                        Connections:
+                      </span>{' '}
+                      Regular permanent notes usually hold{' '}
+                      <strong className="font-medium text-[var(--text-primary)]">
+                        2–5 direct links
+                      </strong>
+                      ; split notes that grow past 15–20.
+                    </li>
+                    <li className="px-4 sm:px-5 py-3.5 text-[var(--text-secondary)]">
+                      <span className="font-medium text-[var(--text-primary)]">
+                        Hub &amp; Structure Notes:
+                      </span>{' '}
+                      Maps of content act as tables of contents, so dozens of organized links are normal.
+                    </li>
+                    <li className="px-4 sm:px-5 py-3.5 text-[var(--text-secondary)]">
+                      <span className="font-medium text-[var(--text-primary)]">
+                        Meaning over count:
+                      </span>{' '}
+                      Link only when there is a clear relationship (supports, disagrees, extends, or relates).
+                    </li>
+                  </ul>
+                </section>
+              )}
             </div>
           </motion.div>
         </div>

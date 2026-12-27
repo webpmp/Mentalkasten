@@ -28,6 +28,10 @@ export interface TouchSelectProps<T extends string = string> {
   menuMinWidth?: number;
   /** Optional prefix rendered inside the trigger before the active label */
   triggerPrefix?: React.ReactNode;
+  /** Optional custom label rendered inside the trigger instead of the selected option label */
+  triggerLabel?: React.ReactNode;
+  /** Optional tooltip title for the trigger button */
+  triggerTitle?: string;
   /** Custom trigger classes (e.g. rounded-full badge style vs rounded-xl tonal style) */
   triggerClassName?: string;
   /** Optional wrapper classes */
@@ -53,6 +57,8 @@ export function TouchSelect<T extends string = string>({
   align = 'left',
   menuMinWidth = 200,
   triggerPrefix,
+  triggerLabel,
+  triggerTitle,
   triggerClassName,
   className = '',
   preventFocusSteal = false,
@@ -316,6 +322,7 @@ export function TouchSelect<T extends string = string>({
         aria-expanded={isOpen}
         aria-controls={isOpen ? listboxId : undefined}
         aria-label={ariaLabel}
+        title={triggerTitle}
         onMouseDown={(e) => {
           if (preventFocusSteal) e.preventDefault();
         }}
@@ -325,7 +332,9 @@ export function TouchSelect<T extends string = string>({
       >
         <span className="inline-flex items-center gap-2 min-w-0">
           {triggerPrefix !== undefined ? triggerPrefix : selectedOption?.icon}
-          <span className="truncate">{selectedOption?.label ?? ''}</span>
+          <span className="truncate">
+            {triggerLabel !== undefined ? triggerLabel : (selectedOption?.label ?? '')}
+          </span>
         </span>
         <IconChevronDown
           className={`w-4 h-4 shrink-0 opacity-70 transition-transform duration-150 ${

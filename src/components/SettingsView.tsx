@@ -110,11 +110,11 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
     const effectivePrefix = sanitizeIdPrefix(idSettings.prefix) || 'A';
     return [
       {
-        value: 'timestamp',
-        title: 'Timestamp',
-        pattern: 'YYYYMMDDHHMM',
-        description: 'Chronological date and minute stamp for effortless capture',
-        sample: generateTimestampId(notes),
+        value: 'folgezettel',
+        title: 'Folgezettel',
+        pattern: '1, 1a, 1a1',
+        description: 'Classic Luhmann branching alphanumeric sequence',
+        sample: generateFolgezettelId(notes),
       },
       {
         value: 'sequential',
@@ -131,11 +131,11 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
         sample: generateSequentialId(notes, effectivePrefix, idSettings.digits || 4),
       },
       {
-        value: 'folgezettel',
-        title: 'Folgezettel',
-        pattern: '1, 1a, 1a1',
-        description: 'Classic Luhmann branching alphanumeric sequence',
-        sample: generateFolgezettelId(notes),
+        value: 'timestamp',
+        title: 'Timestamp',
+        pattern: 'YYYYMMDDHHMM',
+        description: 'Chronological date and minute stamp for effortless capture',
+        sample: generateTimestampId(notes),
       },
     ];
   }, [notes, idSettings.prefix, idSettings.digits]);

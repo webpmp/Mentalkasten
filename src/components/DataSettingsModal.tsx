@@ -191,6 +191,18 @@ export const DataSettingsModal: React.FC<DataSettingsModalProps> = ({
     };
   }, [notes]);
 
+  useEffect(() => {
+    if (!feedback) return;
+    const timer = window.setTimeout(() => setFeedback(null), 4000);
+    return () => window.clearTimeout(timer);
+  }, [feedback]);
+
+  useEffect(() => {
+    if (!driveStatus || driveStatus.kind !== 'success') return;
+    const timer = window.setTimeout(() => setDriveStatus(null), 5000);
+    return () => window.clearTimeout(timer);
+  }, [driveStatus]);
+
   if (!isOpen) return null;
 
   const lastBackupLabel = lastBackupAt ? formatDateTime(lastBackupAt) : 'Never';
@@ -323,15 +335,14 @@ export const DataSettingsModal: React.FC<DataSettingsModalProps> = ({
         const zipBlob = buildMarkdownZipBlob(notes, draft);
         await uploadZipBackup(token, zipBlob);
       }
-      const stamp = formatDateTime(uploaded.modifiedTime ?? Date.now());
       const savedAt = saveLastBackupAt();
       setLastBackupAt(savedAt);
       onDriveSyncStatusChange('synced', null);
       setDriveStatus({
         kind: 'success',
         message: includeMarkdownInDrive
-          ? `Backed up JSON & Markdown (.zip) · ${stamp}`
-          : `Backed up to Drive · ${stamp}`,
+          ? 'Backed up JSON & Markdown (.zip)'
+          : 'Backed up JSON',
       });
     } catch (err) {
       const message =
@@ -704,7 +715,7 @@ export const DataSettingsModal: React.FC<DataSettingsModalProps> = ({
                   }}
                 >
                   {driveStatus.kind === 'success' ? (
-                    <IconCheck className="w-4 h-4 shrink-0" stroke={1.75} aria-hidden="true" />
+                    <IconCheck className="w-4 h-4 shrink-0 text-emerald-600" stroke={1.75} aria-hidden="true" />
                   ) : (
                     <IconAlertCircle className="w-4 h-4 shrink-0" stroke={1.75} aria-hidden="true" />
                   )}
@@ -926,7 +937,7 @@ export const DataSettingsModal: React.FC<DataSettingsModalProps> = ({
               <button
                 type="button"
                 onClick={() => setConfirmReset(true)}
-                className="w-full inline-flex items-center justify-center gap-2 px-4 min-h-[40px] md:min-h-[44px] text-sm font-medium text-[var(--text-secondary)] hover:text-[var(--danger-fg)] border border-[var(--border)] hover:border-[var(--danger-border)] hover:bg-[var(--danger-bg)] rounded-xl transition-colors cursor-pointer whitespace-nowrap"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 min-h-[40px] md:min-h-[44px] text-sm font-medium text-[var(--text-secondary)] hover:text-[var(--danger-fg)] border border-[var(--border)] hover:border-[var(--danger-border)] hover:bg-[var(--danger-bg)] rounded-xl transition-colors cursor-pointer whitespace-nowrap"
               >
                 <IconRotate className="w-4 h-4" stroke={1.75} aria-hidden="true" />
                 <span>Reset Demo</span>
@@ -936,25 +947,41 @@ export const DataSettingsModal: React.FC<DataSettingsModalProps> = ({
 
           {feedback && (
             <div
-              className="px-3.5 py-2.5 rounded-xl text-xs flex items-center gap-2 border"
-              style={
+              role={feedback.kind === 'error' ? 'alert' : 'status'}
+              aria-live="polite"
+              className={`px-3.5 py-2.5 rounded-xl text-xs flex items-center justify-between gap-2 border ${
                 feedback.kind === 'success'
+                  ? 'bg-[var(--surface-muted)]/60 border-[var(--border)] text-[var(--text-primary)]'
+                  : ''
+              }`}
+              style={
+                feedback.kind === 'error'
                   ? {
-                      backgroundColor: 'var(--perm-bg)',
-                      borderColor: 'var(--perm-border)',
-                      color: 'var(--perm-accent)',
-                    }
-                  : {
                       backgroundColor: 'var(--danger-bg)',
                       borderColor: 'var(--danger-border)',
                       color: 'var(--danger-fg)',
                     }
+                  : undefined
               }
             >
-              {feedback.kind === 'success' && (
-                <IconCheck className="w-3.5 h-3.5 shrink-0" stroke={1.75} aria-hidden="true" />
-              )}
-              <span>{feedback.message}</span>
+              <div className="flex items-center gap-2 min-w-0">
+                {feedback.kind === 'success' && (
+                  <IconCheck
+                    className="w-3.5 h-3.5 shrink-0 text-[var(--text-secondary)]"
+                    stroke={1.75}
+                    aria-hidden="true"
+                  />
+                )}
+                <span>{feedback.message}</span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setFeedback(null)}
+                aria-label="Dismiss message"
+                className="w-6 h-6 -mr-1 inline-flex items-center justify-center rounded-md text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--surface)] transition-colors cursor-pointer shrink-0"
+              >
+                <IconX className="w-3.5 h-3.5" stroke={1.75} />
+              </button>
             </div>
           )}
         </div>

@@ -8,7 +8,7 @@ export function createSeedNotes(): Note[] {
     {
       id: '1',
       type: 'permanent',
-      title: 'Architecture of a Thinking System (Structure Note)',
+      title: '§ Architecture of a Thinking System',
       content: `A Zettelkasten is not an archive for passive storage—it is an active **dialogue partner** built from atomic ideas connected by explicit reasoning.
 
 ### Core Threads in This Slip Box
@@ -35,11 +35,11 @@ Keep this index lean. Add branches when a theme accumulates more than four perma
 
 Translating a fleeting hunch into **clear, self-contained prose** exposes hidden leaps in logic. If an idea cannot survive without the surrounding chapter that inspired it, it has not yet been understood.
 
-This aligns directly with Sönke Ahrens's observation in [[202612180915]] that writing is the core engine of inquiry rather than its final packaging step.`,
+This aligns directly with Sönke Ahrens's observation in [[1a2]] that writing is the core engine of inquiry rather than its final packaging step.`,
       tags: ['writing', 'cognition', 'synthesis'],
       links: [
         { targetId: '1b', relationship: 'supports' },
-        { targetId: '202612180915', relationship: 'related' },
+        { targetId: '1a2', relationship: 'related' },
       ],
       createdAt: now - 8 * day,
       updatedAt: now - 3 * day,
@@ -75,10 +75,10 @@ When saving a passage costs zero mental effort, the inbox turns into a graveyard
 
 > Desirable difficulty during note-making pays dividends during essay drafting.
 
-This directly challenges the premise explored in [[202612201430]].`,
+This directly challenges the premise explored in [[1b1]]`,
       tags: ['friction', 'capture', 'cognition'],
       links: [
-        { targetId: '202612201430', relationship: 'disagrees' },
+        { targetId: '1b1', relationship: 'disagrees' },
         { targetId: '1a1', relationship: 'related' },
       ],
       createdAt: now - 6 * day,
@@ -93,10 +93,10 @@ This directly challenges the premise explored in [[202612201430]].`,
 
 Flat infinite lists flatten spatial cues. By giving notes physical stock color, sequential Folgezettel neighbors, and tactile browsing metaphors, our visuospatial memory assists semantic search.
 
-Grounded in Kirsh & Maglio's research on epistemic actions ([[202612191645]]).`,
+Grounded in Kirsh & Maglio's research on epistemic actions ([[2a1]]).`,
       tags: ['spatial-memory', 'interfaces', 'analog'],
       links: [
-        { targetId: '202612191645', relationship: 'supports' },
+        { targetId: '2a1', relationship: 'supports' },
         { targetId: '1a', relationship: 'related' },
       ],
       createdAt: now - 5 * day,
@@ -104,9 +104,9 @@ Grounded in Kirsh & Maglio's research on epistemic actions ([[202612191645]]).`,
       status: 'active',
     },
     {
-      id: '202612180915',
+      id: '1a2',
       type: 'literature',
-      title: 'Ahrens — The Slip-Box as a Communication Partner',
+      title: '@Ahrens2017 - The Slip-Box as a Communication Partner',
       content: `Ahrens distills Niklas Luhmann's 90,000-card workflow into three distinct note tiers:
 
 1. **Fleeting notes:** Temporary reminders of thoughts during reading or conversation.
@@ -125,9 +125,9 @@ Key takeaway: Never copy quotes verbatim without explaining *why* they matter to
       status: 'active',
     },
     {
-      id: '202612191645',
+      id: '2a1',
       type: 'literature',
-      title: 'Kirsh & Maglio — Epistemic Actions in Physical Space',
+      title: '@KirshMaglio1994 - Epistemic Actions in Physical Space',
       content: `Distinguishes between *pragmatic actions* (moving closer to a physical goal) and **epistemic actions** (rearranging external artifacts to make computation and recognition easier for the brain).
 
 Examples studied: Tetris players rotating pieces early to inspect fit, and writers laying index cards across a physical desk to spot narrative gaps.
@@ -141,7 +141,7 @@ Externalizing structure onto a workbench reduces working memory load dramaticall
       status: 'active',
     },
     {
-      id: '202612201430',
+      id: '1b1',
       type: 'fleeting',
       title: 'Why not auto-clip every highlight straight into the box?',
       content: `Thought while reading on the train: what if every Kindle highlight just synced straight into my permanent archive automatically?
@@ -154,7 +154,7 @@ Counter-question to test before distilling: would I ever revisit 400 raw quotes,
       status: 'active',
     },
     {
-      id: '202612211905',
+      id: '2a2',
       type: 'fleeting',
       title: 'Physical Rolodex resistance slows scanning in a good way',
       content: `Notice how flipping one card at a time on a Rolodex spindle feels completely different from skimming a 50-row spreadsheet.

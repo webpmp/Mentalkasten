@@ -1037,15 +1037,13 @@ export const RolodexView: React.FC<RolodexViewProps> = ({
                                   : 'justify-end pb-3 [mask-image:linear-gradient(to_bottom,black_35%,transparent_100%)] [-webkit-mask-image:linear-gradient(to_bottom,black_35%,transparent_100%)] md:[mask-image:none] md:[-webkit-mask-image:none]'
                               }`}
                             >
-                              <div className="flex items-center justify-between gap-3 min-w-0">
-                                <div className="flex items-center gap-2 min-w-0">
-                                  <NoteTypeIcon type={note.type} className="w-4 h-4" />
-                                  <span className="text-sm font-medium text-[var(--text-primary)]/85 truncate">
-                                    {note.title || 'Untitled note'}
-                                  </span>
-                                </div>
-                                <span className="hidden sm:inline font-mono text-xs tabular-nums text-[var(--text-muted)] shrink-0">
+                              <div className="flex items-center gap-2 min-w-0">
+                                <NoteTypeIcon type={note.type} className="w-4 h-4 shrink-0" />
+                                <span className="font-mono text-xs tabular-nums text-[var(--text-muted)] shrink-0 whitespace-nowrap">
                                   {note.id}
+                                </span>
+                                <span className="text-sm font-medium text-[var(--text-primary)]/85 truncate">
+                                  {note.title || 'Untitled note'}
                                 </span>
                               </div>
                             </div>

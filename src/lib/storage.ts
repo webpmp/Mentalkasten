@@ -46,7 +46,7 @@ const VALID_ID_FORMATS: CardIdFormat[] = [
 
 export const DEFAULT_APP_SETTINGS: AppSettings = {
   idFormat: {
-    format: 'timestamp',
+    format: 'folgezettel',
     prefix: 'A',
     digits: 4,
   },
