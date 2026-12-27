@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="docs/screenshots/rolodex.png" alt="MentalKasten Rolodex View" width="50%" />
+  <img src="docs/screenshots/rolodex.png" alt="Mentalkasten Rolodex View" width="50%" />
 </p>
 
-# MentalKasten
+# Mentalkasten
 
 A tactile, local-first Zettelkasten personal knowledge management (PKM) app built for iPad, tablet, and mobile browsers. Designed around calm, full-screen workflows, physical index-card metaphors, and Apple Pencil friendliness.
 
@@ -14,15 +14,15 @@ A tactile, local-first Zettelkasten personal knowledge management (PKM) app buil
 
 
 <p align="center">
-  <img src="docs/screenshots/slip-box.png" alt="MentalKasten Slip Box View" width="24%" />
-  <img src="docs/screenshots/workbench.png" alt="MentalKasten Workbench View" width="24%" />
-  <img src="docs/screenshots/archive-data.png" alt="MentalKasten Archive & Data Modal with Google Drive Backup and Local Files" width="24%" />
-  <img src="docs/screenshots/print-preview.png" alt="MentalKasten Print Preview" width="24%" />
+  <img src="docs/screenshots/slip-box.png" alt="Mentalkasten Slip Box View" width="24%" />
+  <img src="docs/screenshots/workbench.png" alt="Mentalkasten Workbench View" width="24%" />
+  <img src="docs/screenshots/archive-data.png" alt="Mentalkasten Archive & Data Modal with Google Drive Backup and Local Files" width="24%" />
+  <img src="docs/screenshots/print-preview.png" alt="Mentalkasten Print Preview" width="24%" />
 </p>
 
 ## Philosophy
 
-Most note-taking apps optimize for frictionless dumping and nested menus. **MentalKasten** takes the opposite approach:
+Most note-taking apps optimize for frictionless dumping and nested menus. **Mentalkasten** takes the opposite approach:
 
 - **Tactile & Calm:** Clean, full-width layouts with restrained typography, generous breathing room, and subtle elevation instead of cramped overlays.
 - **Mobile, iPad & Desktop Ready:** Responsive layouts tuned for phones, iPad, and desktop across **Rolodex**, **Slip Box**, **Workbench**, and the **Print Preview** / **Archive & Data** modals—with accessible tap targets, safe-area clearance, Apple Pencil Scribble support, a Sketch canvas, and keyboard-safe `16px` inputs that prevent mobile auto-zoom.
@@ -54,9 +54,9 @@ Available in **Quick Capture**, **Note Cards**, and the **Workbench**:
 - **Global Tag Manager:** View all tags with note counts, search, rename (with automatic deduplication/merging), or delete across the entire vault.
 
 ### 5. Backup & Restore
-- **Google Drive Sync (Recommended):** Back up and restore directly inside your own Google Drive using client-side OAuth 2.0 (`drive.file` scope). MentalKasten automatically creates two organized subfolders:
-  - `MentalKasten/Notes/` for daily JSON snapshots (`mentalkasten-notes-YYYY-MM-DD.json`).
-  - `MentalKasten/Markdown/` for optional Markdown archives (`mentalkasten-markdown-YYYY-MM-DD.zip`).
+- **Google Drive Sync (Recommended):** Back up and restore directly inside your own Google Drive using client-side OAuth 2.0 (`drive.file` scope). Mentalkasten automatically creates two organized subfolders:
+  - `Mentalkasten/Notes/` for daily JSON snapshots (`mentalkasten-notes-YYYY-MM-DD.json`).
+  - `Mentalkasten/Markdown/` for optional Markdown archives (`mentalkasten-markdown-YYYY-MM-DD.zip`).
 - **Auto-Save & Status Badge:** Optional session-based auto-save debounces JSON updates to Google Drive while you stay connected in the current tab (the access token stays in memory only and is never stored in `localStorage`). A compact corner badge on the header's **Archive & Data** icon shows syncing, synced, or reconnect status.
 - **Multi-Snapshot Restore:** Choose from your last 5 Drive backups (including legacy `mentalkasten-backup.json` files) with a preview of the timestamp, filename, card count, and Workbench draft status before overwriting local data.
 - **Local Files:** Export/import `.json` backups (for iCloud Drive, local Files, or offline storage) or download plain `.md` files in a `.zip` archive anytime.
@@ -77,8 +77,8 @@ Available in **Quick Capture**, **Note Cards**, and the **Workbench**:
 
 ```bash
 # Clone the repository
-git clone [https://github.com/webpmp/MentalKasten.git](https://github.com/webpmp/MentalKasten.git)
-cd MentalKasten
+git clone [https://github.com/webpmp/Mentalkasten.git](https://github.com/webpmp/Mentalkasten.git)
+cd Mentalkasten
 
 # Install dependencies
 npm install
@@ -96,5 +96,5 @@ This project is licensed under the [MIT License](LICENSE).
 
 ## Further Reading
 
-MentalKasten is inspired by the Zettelkasten slip box method popularized by Niklas Luhmann. To learn more about the workflow and principles behind it, read [How to Take Smart Notes: One Simple Technique to Boost Writing, Learning and Thinking](https://link.amazon/B00WF4HdJ).
+Mentalkasten is inspired by the Zettelkasten slip box method popularized by Niklas Luhmann. To learn more about the workflow and principles behind it, read [How to Take Smart Notes: One Simple Technique to Boost Writing, Learning and Thinking](https://link.amazon/B00WF4HdJ).
 

@@ -176,7 +176,7 @@ function formatNoteAsMarkdown(note: Note): string {
 }
 
 /**
- * Package all MentalKasten notes (and active Workbench draft if non-empty) as plain
+ * Package all Mentalkasten notes (and active Workbench draft if non-empty) as plain
  * Markdown files with YAML frontmatter inside a downloadable .zip archive.
  */
 export function buildMarkdownZipBlob(

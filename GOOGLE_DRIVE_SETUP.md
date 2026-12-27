@@ -1,12 +1,12 @@
 # Google Drive Backup Setup Guide
 
-MentalKasten uses client-side **Google Identity Services (GIS)** OAuth 2.0 and the **Google Drive REST API v3** with the non-sensitive `drive.file` scope. No backend server is required, and access tokens stay in memory only.
+Mentalkasten uses client-side **Google Identity Services (GIS)** OAuth 2.0 and the **Google Drive REST API v3** with the non-sensitive `drive.file` scope. No backend server is required, and access tokens stay in memory only.
 
 Follow these steps to create your own Google Cloud OAuth Client ID for self-hosting or local development.
 
 ## 1. Create a Google Cloud Project
 1. Go to the [Google Cloud Console](https://console.cloud.google.com/).
-2. Create a new project (for example, `MentalKasten`).
+2. Create a new project (for example, `Mentalkasten`).
 3. Navigate to **APIs & Services > Library**.
 4. Search for **Google Drive API** and click **Enable**.
 
@@ -15,7 +15,7 @@ Follow these steps to create your own Google Cloud OAuth Client ID for self-host
 2. Choose **External** as the user type and fill in the required app name and contact emails.
 3. Under **Data Access / Scopes**, add the non-sensitive scope:
    - `https://www.googleapis.com/auth/drive.file`
-   *(Allows MentalKasten to access only the folders and files it creates.)*
+   *(Allows Mentalkasten to access only the folders and files it creates.)*
 4. While the app is in **Testing** mode, go to **Audience > Test users** and add your Gmail address (up to 100 accounts). Without this, sign-in will fail with `Error 403: access_denied`.
 
 ## 3. Create an OAuth 2.0 Client ID

@@ -260,13 +260,13 @@ export const NamingHelpSheet: React.FC<NamingHelpSheetProps> = ({
                   id="naming-help-sheet-title"
                   className="text-lg font-semibold text-[var(--text-primary)] truncate leading-snug"
                 >
-                  MentalKasten Guide
+                  Mentalkasten Guide
                 </h2>
 
                 <button
                   type="button"
                   onClick={onClose}
-                  aria-label="Close MentalKasten Guide"
+                  aria-label="Close Mentalkasten Guide"
                   className="w-11 h-11 min-h-[44px] min-w-[44px] rounded-full inline-flex items-center justify-center text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-muted)] transition-colors cursor-pointer shrink-0"
                 >
                   <IconX className="w-5 h-5" stroke={1.75} />

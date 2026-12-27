@@ -824,7 +824,7 @@ export default function App() {
               }}
               className="font-serif text-[18px] md:text-[20px] font-medium tracking-tight text-[var(--text-primary)] whitespace-nowrap shrink-0 cursor-pointer min-h-[44px] flex items-center"
             >
-              MentalKasten
+              Mentalkasten
             </button>
 
             {/* Zone 2 (iPad & Desktop >= 768px): Centered Underline Tabs */}
@@ -911,8 +911,8 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => setHelpOpen(true)}
-                aria-label="MentalKasten Guide"
-                title="MentalKasten Guide"
+                aria-label="Mentalkasten Guide"
+                title="Mentalkasten Guide"
                 className="w-10 h-10 md:w-11 md:h-11 md:min-h-[44px] md:min-w-[44px] inline-flex items-center justify-center rounded-xl text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-muted)] transition-colors cursor-pointer shrink-0"
               >
                 <IconHelp className="w-5 h-5" stroke={1.75} aria-hidden="true" />
@@ -1035,7 +1035,7 @@ export default function App() {
               : 'py-4 pb-4'
           }`}
         >
-          MentalKasten © 2026 Chris Adkins
+          Mentalkasten © 2026 Chris Adkins
         </footer>
 
         {/* Floating Capture button removed on Slip Box (has dedicated + New button) */}

@@ -310,7 +310,7 @@ export const DataSettingsModal: React.FC<DataSettingsModalProps> = ({
     setPendingRestore(null);
     setFeedback({
       kind: 'success',
-      message: 'Restored default MentalKasten demo notes and draft.',
+      message: 'Restored default Mentalkasten demo notes and draft.',
     });
   };
 
@@ -399,7 +399,7 @@ export const DataSettingsModal: React.FC<DataSettingsModalProps> = ({
       if (files.length === 0) {
         setDriveStatus({
           kind: 'info',
-          message: 'No backups found in MentalKasten/Notes on Google Drive yet.',
+          message: 'No backups found in Mentalkasten/Notes on Google Drive yet.',
         });
         return;
       }

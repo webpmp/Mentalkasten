@@ -1063,7 +1063,7 @@ export const NoteCardEditor: React.FC<NoteCardEditorProps> = ({
                         stroke={1.75}
                         aria-hidden="true"
                       />
-                      <span>MentalKasten Guide</span>
+                      <span>Mentalkasten Guide</span>
                     </button>
                   )}
 

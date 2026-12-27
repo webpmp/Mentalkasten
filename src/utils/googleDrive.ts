@@ -1,5 +1,5 @@
 const DRIVE_SCOPE = 'https://www.googleapis.com/auth/drive.file';
-export const BACKUP_FOLDER_NAME = 'MentalKasten';
+export const BACKUP_FOLDER_NAME = 'Mentalkasten';
 export const NOTES_FOLDER_NAME = 'Notes';
 export const MARKDOWN_FOLDER_NAME = 'Markdown';
 export const BACKUP_FILE_NAME = 'mentalkasten-backup.json';
@@ -286,7 +286,7 @@ export async function getOrCreateFolder(
 }
 
 /**
- * Finds or creates the dedicated `MentalKasten` root folder in Google Drive.
+ * Finds or creates the dedicated `Mentalkasten` root folder in Google Drive.
  */
 export async function getOrCreateBackupFolder(
   accessToken: string
@@ -295,7 +295,7 @@ export async function getOrCreateBackupFolder(
 }
 
 /**
- * Ensures `MentalKasten/Notes` exists and returns its folder ID.
+ * Ensures `Mentalkasten/Notes` exists and returns its folder ID.
  */
 export async function getNotesFolderId(accessToken: string): Promise<string> {
   const rootFolderId = await getOrCreateBackupFolder(accessToken);
@@ -303,7 +303,7 @@ export async function getNotesFolderId(accessToken: string): Promise<string> {
 }
 
 /**
- * Ensures `MentalKasten/Markdown` exists and returns its folder ID.
+ * Ensures `Mentalkasten/Markdown` exists and returns its folder ID.
  */
 export async function getMarkdownFolderId(accessToken: string): Promise<string> {
   const rootFolderId = await getOrCreateBackupFolder(accessToken);
@@ -341,8 +341,8 @@ export async function findFileInFolder(
 }
 
 /**
- * Locates an existing non-trashed `mentalkasten-backup.json` in `MentalKasten/Notes`,
- * falling back to `MentalKasten` or My Drive root so earlier backups are not lost.
+ * Locates an existing non-trashed `mentalkasten-backup.json` in `Mentalkasten/Notes`,
+ * falling back to `Mentalkasten` or My Drive root so earlier backups are not lost.
  */
 export async function findBackupFile(
   accessToken: string
@@ -393,7 +393,7 @@ export async function findBackupFile(
 }
 
 /**
- * Lists the most recent backups in `MentalKasten/Notes` (newest first), including
+ * Lists the most recent backups in `Mentalkasten/Notes` (newest first), including
  * daily `mentalkasten-notes-YYYY-MM-DD.json` snapshots and legacy `mentalkasten-backup.json`.
  */
 export async function listRecentBackups(
@@ -423,7 +423,7 @@ export async function listRecentBackups(
 }
 
 /**
- * Creates or updates today's `mentalkasten-notes-YYYY-MM-DD.json` inside `MentalKasten/Notes`
+ * Creates or updates today's `mentalkasten-notes-YYYY-MM-DD.json` inside `Mentalkasten/Notes`
  * using multipart/related upload. Keeps one snapshot per local day.
  */
 export async function uploadBackup(
@@ -484,7 +484,7 @@ export async function uploadBackup(
 }
 
 /**
- * Uploads or updates today's `mentalkasten-markdown-YYYY-MM-DD.zip` inside `MentalKasten/Markdown`.
+ * Uploads or updates today's `mentalkasten-markdown-YYYY-MM-DD.zip` inside `Mentalkasten/Markdown`.
  */
 export async function uploadZipBackup(
   accessToken: string,

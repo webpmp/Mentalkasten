@@ -309,7 +309,7 @@ export function exportWorkspaceJson(params: {
   theme: ThemeId;
 }): string {
   const payload = {
-    app: 'MentalKasten',
+    app: 'Mentalkasten',
     version: 3,
     exportedAt: new Date().toISOString(),
     theme: params.theme,
@@ -375,7 +375,7 @@ export function parseImportedWorkspaceJson(
     const sanitized = sanitizeNotesArray(rawNotes);
     if (sanitized.length === 0) {
       return {
-        error: 'No valid MentalKasten cards were found in this backup file.',
+        error: 'No valid Mentalkasten cards were found in this backup file.',
       };
     }
 
@@ -392,7 +392,7 @@ export function parseImportedWorkspaceJson(
     };
   } catch {
     return {
-      error: 'Could not read this JSON file. Please select a valid MentalKasten backup.',
+      error: 'Could not read this JSON file. Please select a valid Mentalkasten backup.',
     };
   }
 }
