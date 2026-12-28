@@ -1116,7 +1116,7 @@ export const QuickCaptureModal: React.FC<QuickCaptureModalProps> = ({
 
           {/* Expanding Writing Body or Sketch Canvas */}
           {isSketching ? (
-            <div className="flex-1 min-h-[280px] flex flex-col">
+            <div className="w-full h-auto self-start flex flex-col pb-4 md:pb-5">
               <SketchCanvas
                 ref={sketchCanvasRef}
                 onInsertSketch={handleInsertSketch}

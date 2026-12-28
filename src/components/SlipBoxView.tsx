@@ -328,6 +328,8 @@ export const SlipBoxView: React.FC<SlipBoxViewProps> = ({
   onEditingChange,
 }) => {
   const [editorSheetOpen, setEditorSheetOpen] = useState(false);
+  const [cardBodyMode, setCardBodyMode] = useState<'preview' | 'edit' | 'sketch'>('preview');
+  const isExpandedMode = cardBodyMode === 'edit' || cardBodyMode === 'sketch';
   const [sortBy, setSortBy] = useState<SlipBoxSort>(() => loadSavedSlipBoxSort());
 
   useEffect(() => {
@@ -522,50 +524,52 @@ export const SlipBoxView: React.FC<SlipBoxViewProps> = ({
           <AnimatePresence>
             {editorSheetOpen && activeNote && (
               <div
-                className="fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-6 no-print"
+                className={
+                  isExpandedMode
+                    ? 'fixed inset-x-0 bottom-0 top-[56px] md:top-[64px] z-30 flex items-start justify-center overflow-y-auto no-print'
+                    : 'fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-6 no-print'
+                }
                 role="dialog"
                 aria-modal="true"
                 aria-label={`Editing note ${activeNote.title || activeNote.id}`}
               >
-                {/* Dimmed Backdrop */}
+                {/* Transparent Backdrop in Preview mode (visible Slip Box list behind); solid canvas in Edit/Sketch */}
                 <motion.div
                   key="slip-editor-backdrop"
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
                   exit={{ opacity: 0 }}
                   transition={{ duration: 0.2 }}
-                  onClick={() => setEditorSheetOpen(false)}
-                  className="absolute inset-0 bg-black/35 backdrop-blur-[2px]"
+                  onClick={() => {
+                    if (!isExpandedMode) setEditorSheetOpen(false);
+                  }}
+                  className={`absolute inset-0 ${
+                    isExpandedMode ? 'bg-[var(--canvas)]' : 'bg-transparent'
+                  }`}
                   aria-hidden="true"
                 />
 
-                {/* Focused Borderless Editor Overlay Sheet */}
+                {/* Floating Note Card (Preview: bare card over transparent backdrop; Edit/Sketch: full-page below header) */}
                 <motion.div
                   key="slip-editor-panel"
-                  initial={{ opacity: 0, y: 40, scale: 0.98 }}
+                  initial={{ opacity: 0, y: 24, scale: 0.99 }}
                   animate={{ opacity: 1, y: 0, scale: 1 }}
-                  exit={{ opacity: 0, y: 32, scale: 0.98 }}
+                  exit={{ opacity: 0, y: 16, scale: 0.99 }}
                   transition={{ type: 'spring', stiffness: 360, damping: 32 }}
-                  className="relative z-10 w-full max-w-3xl h-[93dvh] sm:h-auto sm:max-h-[88dvh] flex flex-col rounded-t-3xl sm:rounded-3xl bg-[var(--canvas)] shadow-[0_24px_64px_-16px_rgba(0,0,0,0.28)] overflow-hidden"
+                  onClick={(e) => e.stopPropagation()}
+                  className={
+                    isExpandedMode
+                      ? 'relative z-10 w-full max-w-[700px] mx-auto px-3.5 md:px-6 flex flex-col self-start mt-6 md:mt-8'
+                      : 'relative z-10 w-full max-w-[700px] mx-auto px-3.5 md:px-6 pt-8 pb-20 max-h-[88dvh] overflow-y-auto overscroll-contain paper-scroll'
+                  }
                 >
-                  {/* Slim Sheet Top Bar with Centered Drag Handle */}
-                  <div className="relative px-3 pt-2 pb-1 min-h-[32px] border-b border-[var(--border)]/60 flex items-center justify-end shrink-0 bg-[var(--surface)]/80 backdrop-blur-md">
-                    <span
-                      className="sm:hidden w-10 h-1 rounded-full bg-[var(--border-strong)]/70 absolute left-1/2 -translate-x-1/2 top-1/2 -translate-y-1/2 pointer-events-none"
-                      aria-hidden="true"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => setEditorSheetOpen(false)}
-                      aria-label="Close note editor"
-                      className="w-7 h-7 min-h-[28px] min-w-[28px] rounded-full inline-flex items-center justify-center text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-muted)] transition-colors cursor-pointer"
-                    >
-                      <IconX className="w-4 h-4" stroke={1.75} />
-                    </button>
-                  </div>
-
-                  {/* Independent Scrollable Note Editor Body */}
-                  <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain paper-scroll px-3 pt-1.5 pb-[calc(1.5rem+env(safe-area-inset-bottom))] sm:p-5 sm:pb-[calc(1.5rem+env(safe-area-inset-bottom))]">
+                  <div
+                    className={`w-full h-auto flex flex-col ${
+                      !isExpandedMode
+                        ? 'rounded-2xl shadow-[0_24px_60px_-16px_rgba(0,0,0,0.22)]'
+                        : 'pb-4'
+                    }`}
+                  >
                     <NoteCardEditor
                       note={activeNote}
                       allNotes={notes}
@@ -591,7 +595,10 @@ export const SlipBoxView: React.FC<SlipBoxViewProps> = ({
                       onTogglePrintGuides={onTogglePrintGuides}
                       printOptions={printOptions}
                       onTagClick={(tag) => onSearchChange(tag)}
-                      onBodyModeChange={(mode) => onEditingChange?.(mode === 'edit')}
+                      onBodyModeChange={(mode) => {
+                        onEditingChange?.(mode === 'edit' || mode === 'sketch');
+                        setCardBodyMode(mode);
+                      }}
                     />
                   </div>
                 </motion.div>
