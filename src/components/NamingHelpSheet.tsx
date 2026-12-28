@@ -655,6 +655,42 @@ export const NamingHelpSheet: React.FC<NamingHelpSheetProps> = ({
                       </li>
                     </ol>
                   </section>
+
+                  <section className="space-y-3" aria-label="Citations and citekeys">
+                    <h3 className="text-sm font-semibold text-[var(--text-secondary)]">
+                      Citations &amp; Citekeys
+                    </h3>
+
+                    <ul className="rounded-2xl bg-[var(--surface-muted)]/40 divide-y divide-[var(--border)]/50 overflow-hidden text-[15px] leading-relaxed">
+                      <li className="px-4 sm:px-5 py-3 text-[var(--text-secondary)]">
+                        <span className="font-medium text-[var(--text-primary)]">
+                          Inline citations:
+                        </span>{' '}
+                        <code className="font-mono text-[13px] bg-[var(--surface)] px-1.5 py-0.5 rounded-md text-[var(--text-primary)]">
+                          [@AuthorYear]
+                        </code>{' '}
+                        or{' '}
+                        <code className="font-mono text-[13px] bg-[var(--surface)] px-1.5 py-0.5 rounded-md text-[var(--text-primary)]">
+                          [@AuthorYear, p. 42]
+                        </code>{' '}
+                        (Pandoc/Zettelkasten style)
+                      </li>
+                      <li className="px-4 sm:px-5 py-3 text-[var(--text-secondary)]">
+                        <span className="font-medium text-[var(--text-primary)]">
+                          Managing citekeys:
+                        </span>{' '}
+                        <code className="font-mono text-[13px] bg-[var(--surface)] px-1.5 py-0.5 rounded-md text-[var(--text-primary)]">
+                          @AuthorYear
+                        </code>{' '}
+                        keys connect cleanly to BibTeX files managed in{' '}
+                        <span className="font-medium text-[var(--text-primary)]">BibDesk</span>{' '}
+                        (Mac),{' '}
+                        <span className="font-medium text-[var(--text-primary)]">JabRef</span>{' '}
+                        (Windows), or{' '}
+                        <span className="font-medium text-[var(--text-primary)]">Zotero</span>.
+                      </li>
+                    </ul>
+                  </section>
                 </div>
               )}
 
