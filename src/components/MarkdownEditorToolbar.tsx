@@ -24,6 +24,8 @@ export type EditorToolbarAction =
 
 interface MarkdownEditorToolbarProps {
   onAction: (action: EditorToolbarAction) => void;
+  onDone?: () => void;
+  doneDisabled?: boolean;
   className?: string;
 }
 
@@ -65,6 +67,8 @@ const MOBILE_BTN_CLASS =
 
 export const MarkdownEditorToolbar: React.FC<MarkdownEditorToolbarProps> = ({
   onAction,
+  onDone,
+  doneDisabled = false,
   className = '',
 }) => {
   const [formatMenuOpen, setFormatMenuOpen] = useState(false);
@@ -101,8 +105,9 @@ export const MarkdownEditorToolbar: React.FC<MarkdownEditorToolbarProps> = ({
       <div
         role="toolbar"
         aria-label="Formatting and editing tools"
-        className="hidden md:flex rounded-xl bg-[var(--surface-muted)]/75 border border-[var(--border)]/80 px-2 py-1 items-center gap-0.5 overflow-x-auto no-scrollbar"
+        className="hidden md:flex rounded-xl bg-[var(--surface-muted)]/75 border border-[var(--border)]/80 px-2 py-1 items-center gap-0.5 w-full"
       >
+        <div className="flex items-center gap-0.5 flex-1 min-w-0 overflow-x-auto no-scrollbar">
         {FORMATTING_ITEMS.map(({ action, label, title, icon: Icon, stroke = 1.75 }) => (
           <button
             key={action}
@@ -136,6 +141,20 @@ export const MarkdownEditorToolbar: React.FC<MarkdownEditorToolbarProps> = ({
             <Icon className="w-4 h-4" stroke={1.75} aria-hidden="true" />
           </button>
         ))}
+        </div>
+        {onDone && (
+          <div className="flex items-center shrink-0 pl-1 ml-1 border-l border-[var(--border)]/70">
+            <button
+              type="button"
+              disabled={doneDisabled}
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={onDone}
+              className="text-xs font-medium px-2.5 h-7 rounded-lg text-[var(--text-primary)] hover:bg-[var(--surface-muted)] cursor-pointer whitespace-nowrap shrink-0 transition-colors disabled:opacity-35 disabled:pointer-events-none disabled:cursor-default"
+            >
+              Done
+            </button>
+          </div>
+        )}
       </div>
 
       {/* Phone (< md): Single non-scrolling row with Aa ▾ format popover */}
@@ -210,6 +229,19 @@ export const MarkdownEditorToolbar: React.FC<MarkdownEditorToolbarProps> = ({
             <Icon className="w-4 h-4" stroke={1.75} aria-hidden="true" />
           </button>
         ))}
+        {onDone && (
+          <div className="flex items-center shrink-0 pl-1 border-l border-[var(--border)]/70">
+            <button
+              type="button"
+              disabled={doneDisabled}
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={onDone}
+              className="text-xs font-medium px-2 h-7 rounded-lg text-[var(--text-primary)] hover:bg-[var(--surface-muted)] cursor-pointer whitespace-nowrap shrink-0 transition-colors disabled:opacity-35 disabled:pointer-events-none disabled:cursor-default"
+            >
+              Done
+            </button>
+          </div>
+        )}
       </div>
     </div>
   );

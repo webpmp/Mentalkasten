@@ -3,6 +3,7 @@ import { flushSync } from 'react-dom';
 import {
   IconAlertCircle,
   IconCards,
+  IconCheck,
   IconCloud,
   IconDatabase,
   IconDeviceLaptop,
@@ -246,19 +247,119 @@ export default function App() {
     [state.notes, state.draft, state.noteOrder, state.settings, activeTheme]
   );
 
+  const [autosaveStatus, setAutosaveStatus] = useState<'idle' | 'saving' | 'saved'>('idle');
+  const [isKeyboardOpen, setIsKeyboardOpen] = useState(false);
+  const isFirstAutosaveRef = useRef(true);
+
+  useEffect(() => {
+    const vv = window.visualViewport;
+    let maxHeight = vv ? vv.height : window.innerHeight;
+    let isTextInputFocused = false;
+
+    const isEditableElement = (el: EventTarget | null): boolean => {
+      if (!(el instanceof HTMLElement)) return false;
+      const tag = el.tagName;
+      return tag === 'TEXTAREA' || tag === 'INPUT' || el.isContentEditable;
+    };
+
+    const syncViewport = () => {
+      const nextHeight = vv ? Math.round(vv.height) : window.innerHeight;
+      const nextTop = vv ? Math.round(vv.offsetTop) : 0;
+      if (nextHeight > maxHeight) {
+        maxHeight = nextHeight;
+      }
+      document.documentElement.style.setProperty('--vvh', `${nextHeight}px`);
+      document.documentElement.style.setProperty('--vv-top', `${nextTop}px`);
+      const heightShrunk = maxHeight - nextHeight > 150;
+      const mobileInputFocused = window.innerWidth < 768 && isTextInputFocused;
+      setIsKeyboardOpen(heightShrunk || mobileInputFocused);
+    };
+
+    const handleOrientationChange = () => {
+      maxHeight = vv ? vv.height : window.innerHeight;
+      window.setTimeout(syncViewport, 120);
+    };
+
+    const handleFocusIn = (e: FocusEvent) => {
+      if (isEditableElement(e.target)) {
+        isTextInputFocused = true;
+        syncViewport();
+      }
+    };
+
+    const handleFocusOut = () => {
+      window.setTimeout(() => {
+        isTextInputFocused = isEditableElement(document.activeElement);
+        syncViewport();
+      }, 60);
+    };
+
+    syncViewport();
+    vv?.addEventListener('resize', syncViewport);
+    vv?.addEventListener('scroll', syncViewport);
+    window.addEventListener('orientationchange', handleOrientationChange);
+    document.addEventListener('focusin', handleFocusIn);
+    document.addEventListener('focusout', handleFocusOut);
+    return () => {
+      vv?.removeEventListener('resize', syncViewport);
+      vv?.removeEventListener('scroll', syncViewport);
+      window.removeEventListener('orientationchange', handleOrientationChange);
+      document.removeEventListener('focusin', handleFocusIn);
+      document.removeEventListener('focusout', handleFocusOut);
+    };
+  }, []);
+  const autosaveSavedTimerRef = useRef<number | null>(null);
+  const autosaveIdleTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    if (isFirstAutosaveRef.current) {
+      isFirstAutosaveRef.current = false;
+      return;
+    }
+    setAutosaveStatus('saving');
+    if (autosaveSavedTimerRef.current !== null) {
+      window.clearTimeout(autosaveSavedTimerRef.current);
+    }
+    if (autosaveIdleTimerRef.current !== null) {
+      window.clearTimeout(autosaveIdleTimerRef.current);
+    }
+    autosaveSavedTimerRef.current = window.setTimeout(() => {
+      setAutosaveStatus('saved');
+      autosaveIdleTimerRef.current = window.setTimeout(() => {
+        setAutosaveStatus('idle');
+      }, 2500);
+    }, 500);
+    return () => {
+      if (autosaveSavedTimerRef.current !== null) {
+        window.clearTimeout(autosaveSavedTimerRef.current);
+      }
+      if (autosaveIdleTimerRef.current !== null) {
+        window.clearTimeout(autosaveIdleTimerRef.current);
+      }
+    };
+  }, [state.draft.title, state.draft.content, state.draft.status, state.notes]);
+
   const archiveButtonAriaLabel =
-    driveSyncStatus === 'syncing'
-      ? 'Archive & Data (Saving to Google Drive)'
-      : driveSyncStatus === 'synced'
-        ? 'Archive & Data (Saved to Google Drive)'
-        : driveSyncStatus === 'error'
-          ? 'Archive & Data (Google Drive needs attention)'
-          : 'Archive & Data (Saving locally — Google Drive not connected)';
+    autosaveStatus === 'saving'
+      ? 'Archive & Data (saving)'
+      : autosaveStatus === 'saved'
+        ? 'Archive & Data (saved)'
+        : driveSyncStatus === 'syncing'
+          ? 'Archive & Data (Saving to Google Drive)'
+          : driveSyncStatus === 'synced'
+            ? 'Archive & Data (Saved to Google Drive)'
+            : driveSyncStatus === 'error'
+              ? 'Archive & Data (Google Drive needs attention)'
+              : 'Archive & Data (Saving locally — Google Drive not connected)';
 
   const archiveButtonTitle =
-    driveSyncStatus === 'idle'
-      ? 'Saving locally (Google Drive not connected)'
-      : archiveButtonAriaLabel;
+    autosaveStatus === 'saving'
+      ? 'Saving...'
+      : autosaveStatus === 'saved'
+        ? 'Saved'
+        : driveSyncStatus === 'idle'
+          ? 'Saving locally (Google Drive not connected)'
+          : archiveButtonAriaLabel;
 
   const handleTogglePrintGuides = useCallback(() => {
     setShowPrintGuides((prev) => {
@@ -900,6 +1001,18 @@ export default function App() {
   return (
     <>
       <div
+        style={
+          !settingsViewOpen && isKeyboardOpen
+            ? {
+                position: 'fixed',
+                left: 0,
+                right: 0,
+                top: 'var(--vv-top, 0px)',
+                height: 'var(--vvh, 100dvh)',
+                overflow: 'hidden',
+              }
+            : undefined
+        }
         className={`no-print flex flex-col app-canvas text-[var(--text-primary)] ${
           !settingsViewOpen
             ? 'h-[100dvh] overflow-hidden'
@@ -908,7 +1021,9 @@ export default function App() {
       >
         {/* Translucent Frosted Glass Header */}
         <header
-          className="sticky top-0 z-30 backdrop-blur-md border-b border-[var(--border)]"
+          className={`sticky top-0 z-30 backdrop-blur-md border-b border-[var(--border)] shrink-0 ${
+            isKeyboardOpen && state.activeView === 'workbench' ? 'hidden md:block' : ''
+          }`}
           style={{ backgroundColor: 'var(--header-bg)' }}
         >
           <div className="max-w-[1400px] mx-auto px-3 md:px-6 h-14 md:h-16 flex items-center justify-between gap-2 md:gap-8">
@@ -962,8 +1077,29 @@ export default function App() {
                 className="w-11 h-11 min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-xl transition-colors cursor-pointer shrink-0 text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-muted)]"
               >
                 <span className="relative inline-flex items-center justify-center">
-                  <IconDatabase className="w-5 h-5" stroke={1.75} aria-hidden="true" />
-                  {driveSyncStatus === 'syncing' && (
+                  <IconDatabase
+                    className={`w-5 h-5 transition-opacity ${
+                      autosaveStatus === 'saving' ? 'animate-pulse' : ''
+                    }`}
+                    stroke={1.75}
+                    aria-hidden="true"
+                  />
+                  {autosaveStatus === 'saving' ? (
+                    <span
+                      aria-hidden="true"
+                      className="absolute -top-1.5 -right-1.5 w-3.5 h-3.5 rounded-full bg-[var(--text-primary)] text-[var(--surface)] ring-2 ring-[var(--surface)] inline-flex items-center justify-center"
+                    >
+                      <IconLoader2 className="w-2.5 h-2.5 animate-spin" stroke={2.5} />
+                    </span>
+                  ) : autosaveStatus === 'saved' ? (
+                    <span
+                      aria-hidden="true"
+                      className="absolute -top-1.5 -right-1.5 w-4 h-4 rounded-full bg-emerald-600 text-white ring-2 ring-[var(--surface)] inline-flex items-center justify-center transition-transform"
+                    >
+                      <IconCheck className="w-2.5 h-2.5" stroke={2.5} />
+                    </span>
+                  ) : null}
+                  {autosaveStatus === 'idle' && driveSyncStatus === 'syncing' && (
                     <span
                       aria-hidden="true"
                       className="absolute -top-1.5 -right-1.5 w-3.5 h-3.5 rounded-full bg-[var(--text-primary)] text-[var(--surface)] ring-2 ring-[var(--surface)] inline-flex items-center justify-center"
@@ -971,7 +1107,7 @@ export default function App() {
                       <IconLoader2 className="w-2.5 h-2.5 animate-spin" stroke={2.5} />
                     </span>
                   )}
-                  {driveSyncStatus === 'error' && (
+                  {autosaveStatus === 'idle' && driveSyncStatus === 'error' && (
                     <span
                       aria-hidden="true"
                       className="absolute -top-1.5 -right-1.5 w-3.5 h-3.5 rounded-full bg-amber-500 text-white ring-2 ring-[var(--surface)] inline-flex items-center justify-center"
@@ -979,7 +1115,7 @@ export default function App() {
                       <IconAlertCircle className="w-2.5 h-2.5" stroke={2.5} />
                     </span>
                   )}
-                  {driveSyncStatus === 'synced' && (
+                  {autosaveStatus === 'idle' && driveSyncStatus === 'synced' && (
                     <span
                       aria-hidden="true"
                       className="absolute -top-1.5 -right-1.5 w-4 h-4 rounded-full bg-emerald-600 text-white ring-2 ring-[var(--surface)] inline-flex items-center justify-center"
@@ -987,7 +1123,7 @@ export default function App() {
                       <IconCloud className="w-2.5 h-2.5" stroke={2.25} />
                     </span>
                   )}
-                  {driveSyncStatus === 'idle' && (
+                  {autosaveStatus === 'idle' && driveSyncStatus === 'idle' && (
                     <span
                       aria-hidden="true"
                       className="absolute -top-1.5 -right-1.5 w-4 h-4 rounded-full bg-[var(--surface)] text-[var(--text-secondary)] border border-[var(--border-strong)] ring-2 ring-[var(--surface)] inline-flex items-center justify-center"
@@ -1147,6 +1283,7 @@ export default function App() {
         {/* Floating Capture button removed on Slip Box (has dedicated + New button) */}
 
         {/* Fixed Mobile Bottom Tab Bar (< 768px) with safe-area padding */}
+        {!isKeyboardOpen && (
         <nav
           aria-label="Mobile view switcher"
           className="md:hidden fixed bottom-0 inset-x-0 z-40 backdrop-blur-md border-t border-[var(--border)] pb-[env(safe-area-inset-bottom)]"
@@ -1184,6 +1321,7 @@ export default function App() {
             })}
           </div>
         </nav>
+        )}
 
         {/* Subtle Transient Toast */}
         {toastMessage && (

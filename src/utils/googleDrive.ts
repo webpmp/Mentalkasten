@@ -1,6 +1,7 @@
 const DRIVE_SCOPE = 'https://www.googleapis.com/auth/drive.file';
 export const BACKUP_FOLDER_NAME = 'Mentalkasten';
 export const NOTES_FOLDER_NAME = 'Notes';
+export const ARCHIVE_FOLDER_NAME = 'archive';
 export const MARKDOWN_FOLDER_NAME = 'Markdown';
 export const BACKUP_FILE_NAME = 'mentalkasten-backup.json';
 export const MANIFEST_FILE_NAME = 'mentalkasten.json';
@@ -632,11 +633,15 @@ export function buildMentalkastenManifest(
       id: n.id,
       path: `notes/${n.id}.md`,
     })),
-    drafts: drafts.map((d, idx) => ({
-      id: d.id || `draft-${idx + 1}`,
-      path: getDraftFileName(d),
-      status: d.status || 'draft',
-    })),
+    drafts: drafts.map((d, idx) => {
+      const status = d.status || 'draft';
+      const filename = getDraftFileName(d);
+      return {
+        id: d.id || `draft-${idx + 1}`,
+        path: status === 'archived' ? `${ARCHIVE_FOLDER_NAME}/${filename}` : filename,
+        status,
+      };
+    }),
   };
 }
 
@@ -734,4 +739,45 @@ export async function listRootDraftMarkdownFiles(
 
   const data = (await res.json()) as { files?: DriveBackupFile[] };
   return (data.files ?? []).filter((f) => /\.md$/i.test(f.name));
+}
+
+/**
+ * Move a Drive file between folders (e.g. root ↔ archive/).
+ */
+export async function moveDriveFileToFolder(
+  accessToken: string,
+  fileId: string,
+  fromFolderId: string,
+  toFolderId: string
+): Promise<void> {
+  const params = new URLSearchParams({
+    addParents: toFolderId,
+    removeParents: fromFolderId,
+    fields: 'id,parents',
+  });
+  const res = await fetch(`${DRIVE_FILES_URL}/${fileId}?${params.toString()}`, {
+    method: 'PATCH',
+    headers: {
+      Authorization: `Bearer ${accessToken}`,
+    },
+  });
+
+  if (res.status === 401) {
+    clearTokenCache();
+  }
+  if (!res.ok) {
+    throw new Error(
+      await readDriveError(res, 'Failed to move draft file on Google Drive')
+    );
+  }
+}
+
+/**
+ * List archived `.md` draft files inside the `archive/` subfolder.
+ */
+export async function listArchivedDraftMarkdownFiles(
+  accessToken: string,
+  archiveFolderId: string
+): Promise<DriveBackupFile[]> {
+  return listRootDraftMarkdownFiles(accessToken, archiveFolderId);
 }

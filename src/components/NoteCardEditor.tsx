@@ -1318,10 +1318,17 @@ export const NoteCardEditor: React.FC<NoteCardEditorProps> = ({
             )
           )}
 
-          {/* Formatting Toolbar (shown only in Edit mode, above keyboard) */}
-          {bodyMode === 'edit' && (
-            <div className="shrink-0 mb-2 pt-2 border-t border-[var(--border)]/50">
-              <MarkdownEditorToolbar onAction={handleEditorToolbarAction} />
+          {/* Formatting Toolbar (shown only in Edit mode when body is focused) */}
+          {bodyMode === 'edit' && isBodyFocused && (
+            <div className="shrink-0 mb-0.5 pt-2 border-t border-[var(--border)]/50">
+              <MarkdownEditorToolbar
+                onAction={handleEditorToolbarAction}
+                onDone={() => {
+                  (document.activeElement as HTMLElement | null)?.blur();
+                  setIsBodyFocused(false);
+                  setBodyMode('preview');
+                }}
+              />
             </div>
           )}
 
