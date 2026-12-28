@@ -32,7 +32,7 @@ A tactile, local-first Zettelkasten PKM app for mobile, tablet, and desktop brow
   - **Rolodex:** Flip through your deck vertically with a right-hand scrubber dial.
   - **Slip Box:** Browse, search, and filter notes by type or tags.
   - **Workbench:** Full-width draft editor with a slide-over **Pull Notes** drawer (`Cluster` graph and `All Notes` search).
-- **Sketch Canvas:** Built into Quick Capture, Note Cards, and Workbench—supports freehand pen, geometric shapes, curated ink palettes, undo/clear history, and tap-to-zoom attachments.
+- **Sketch Canvas:** Built into Quick Capture, Note Cards, and Workbench—supports freehand pen, geometric shapes, text, curated ink palettes, undo/redo history, pinch-to-zoom, and tap-to-zoom previews.
 - **Customizable IDs & Tags:** Supports **Timestamp**, **Sequential**, **Prefixed Sequential**, or **Folgezettel** IDs (with opt-in migration that rewrites existing `[[wiki-links]]`), plus a global tag manager for renaming, merging, and deleting tags.
 - **Backup & Restore:** Client-side **Google Drive Sync** (OAuth 2.0 `drive.file` scope) automatically backs up both your **Slip Box notes** (`notes/`) and **Workbench drafts** (including archived drafts in `archive/`) as Markdown files and JSON snapshots, plus optional Markdown `.zip` archives. See [`GOOGLE_DRIVE_SETUP.md`](GOOGLE_DRIVE_SETUP.md) for setup details.
 
