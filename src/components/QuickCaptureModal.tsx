@@ -181,6 +181,7 @@ export const QuickCaptureModal: React.FC<QuickCaptureModalProps> = ({
   const branchSearchInputRef = useRef<HTMLInputElement | null>(null);
   const [customId, setCustomId] = useState<string | null>(null);
   const [isEditingId, setIsEditingId] = useState(false);
+  const [isBodyFocused, setIsBodyFocused] = useState(false);
   const [idDraft, setIdDraft] = useState('');
   const [idError, setIdError] = useState<string | null>(null);
 
@@ -1125,10 +1126,16 @@ export const QuickCaptureModal: React.FC<QuickCaptureModalProps> = ({
           ) : (
             <div className="flex-1 flex flex-col min-h-[80px] relative">
               {/* Unified Formatting & Apple Pencil Helper Toolbar */}
-              <MarkdownEditorToolbar
-                onAction={handleEditorToolbarAction}
-                className="mb-2"
-              />
+              {isBodyFocused && (
+                <MarkdownEditorToolbar
+                  onAction={handleEditorToolbarAction}
+                  onDone={() => {
+                    (document.activeElement as HTMLElement | null)?.blur();
+                    setIsBodyFocused(false);
+                  }}
+                  className="mb-0.5"
+                />
+              )}
 
               {/* Inline [[ / [ [ Card-Link Autocomplete Popover */}
               {wikiTrigger && wikiSuggestions.length > 0 && (
@@ -1175,6 +1182,15 @@ export const QuickCaptureModal: React.FC<QuickCaptureModalProps> = ({
                 ref={bodyTextareaRef}
                 id="capture-body"
                 value={content}
+                onFocus={() => setIsBodyFocused(true)}
+                onBlur={() => {
+                  recordBodySelection();
+                  window.setTimeout(() => {
+                    setIsBodyFocused(
+                      document.activeElement === bodyTextareaRef.current
+                    );
+                  }, 0);
+                }}
                 onChange={(e) => {
                   const nextVal = e.target.value;
                   const caret = e.target.selectionStart;
@@ -1213,9 +1229,8 @@ export const QuickCaptureModal: React.FC<QuickCaptureModalProps> = ({
                 onSelect={recordBodySelection}
                 onKeyUp={recordBodySelection}
                 onClick={recordBodySelection}
-                onBlur={recordBodySelection}
                 placeholder="Write..."
-                className="w-full flex-1 min-h-[80px] mt-3.5 bg-transparent resize-none text-base sm:text-[17px] leading-relaxed text-[var(--text-primary)]/90 placeholder:text-[var(--text-muted)] focus:outline-none"
+                className="w-full flex-1 min-h-[80px] mt-1 bg-transparent resize-none text-base sm:text-[17px] leading-relaxed text-[var(--text-primary)]/90 placeholder:text-[var(--text-muted)] focus:outline-none"
               />
               <div className="text-[11px] font-mono tabular-nums text-[var(--text-muted)] text-right pt-1 shrink-0">
                 {content.length > 500

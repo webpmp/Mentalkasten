@@ -794,20 +794,17 @@ export const SlipBoxView: React.FC<SlipBoxViewProps> = ({
                     className="pointer-events-none absolute inset-0 overflow-hidden select-none flex justify-center"
                     style={{
                       maskImage:
-                        'radial-gradient(ellipse at center, transparent 10%, black 70%)',
+                        'radial-gradient(ellipse at center, transparent 15%, black 75%)',
                       WebkitMaskImage:
-                        'radial-gradient(ellipse at center, transparent 10%, black 70%)',
+                        'radial-gradient(ellipse at center, transparent 15%, black 75%)',
                     }}
                   >
                     <div className="w-full h-full pt-2 pb-1 flex flex-col -space-y-5">
                       {Array.from({ length: 10 }).map((_, idx) => (
                         <div
                           key={idx}
-                          className="flex-1 min-h-0 w-full rounded-lg border border-[var(--border-strong)]/45 bg-[var(--surface)]/45 shadow-[0_-1px_4px_rgba(0,0,0,0.04)] overflow-hidden"
-                          style={{ opacity: 0.55 + (idx / 9) * 0.45 }}
-                        >
-                          <div className="h-4 w-full border-b border-[var(--border-strong)]/25 bg-[var(--surface)]/30" />
-                        </div>
+                          className="flex-1 min-h-0 w-full rounded-lg border border-[var(--border)]/45 bg-[var(--surface)]/30 overflow-hidden"
+                        />
                       ))}
                     </div>
                   </div>
@@ -830,8 +827,7 @@ export const SlipBoxView: React.FC<SlipBoxViewProps> = ({
                       onClick={() => onOpenCapture('permanent')}
                       className="mt-4 inline-flex items-center gap-2 px-4 min-h-[44px] text-sm font-medium theme-cta rounded-full transition-colors cursor-pointer"
                     >
-                      <IconPlus className="w-4 h-4" stroke={1.75} aria-hidden="true" />
-                      <span>Write first note</span>
+                      <span>Start writing</span>
                     </button>
                   )}
                 </div>

@@ -778,23 +778,19 @@ export const RolodexView: React.FC<RolodexViewProps> = ({
 
       {/* Empty State */}
       {deck.length === 0 ? (
-        <div className="flex-1 flex flex-col items-center justify-center py-16 text-center">
-          <div className="relative w-full max-w-[460px] aspect-[5/3] min-h-[260px] flex flex-col items-center justify-center px-6">
+        <div className="flex-1 flex flex-col items-center justify-center w-full px-4 sm:px-6 py-16 text-center">
+          <div className="relative w-full max-w-[460px] mx-auto aspect-[5/3] min-h-[260px] flex flex-col items-center justify-center px-6">
             {notes.length === 0 ? (
               <div
                 aria-hidden="true"
                 className="pointer-events-none absolute inset-0 select-none translate-y-4"
               >
                 {/* Card 5 (furthest back) */}
-                <div className="absolute inset-0 rounded-md border border-[var(--border-strong)]/40 bg-[var(--surface)]/25 -translate-y-12 scale-[0.88] origin-top">
-                  <div className="absolute -top-3 left-6 h-3 w-14 rounded-t-sm border border-b-0 border-[var(--border-strong)]/40 bg-[var(--surface)]/30" />
-                </div>
+                <div className="absolute inset-0 rounded-md border border-[var(--border-strong)]/40 bg-[var(--surface)]/25 -translate-y-12 scale-[0.88] origin-top" />
                 {/* Card 4 */}
                 <div className="absolute inset-0 rounded-md border border-[var(--border-strong)]/45 bg-[var(--surface)]/30 -translate-y-9 scale-[0.91] origin-top" />
                 {/* Card 3 */}
-                <div className="absolute inset-0 rounded-md border border-[var(--border-strong)]/50 bg-[var(--surface)]/35 -translate-y-6 scale-[0.94] origin-top">
-                  <div className="absolute -top-3 right-10 h-3 w-16 rounded-t-sm border border-b-0 border-[var(--border-strong)]/50 bg-[var(--surface)]/40" />
-                </div>
+                <div className="absolute inset-0 rounded-md border border-[var(--border-strong)]/50 bg-[var(--surface)]/35 -translate-y-6 scale-[0.94] origin-top" />
                 {/* Card 2 */}
                 <div className="absolute inset-0 rounded-md border border-[var(--border-strong)]/55 bg-[var(--surface)]/45 -translate-y-3 scale-[0.97] origin-top" />
                 {/* Front Card (ruled 3x5 index card) */}
@@ -857,8 +853,10 @@ export const RolodexView: React.FC<RolodexViewProps> = ({
                   }
                   className="inline-flex items-center gap-2 px-4 min-h-[44px] text-sm font-medium theme-cta rounded-full transition-colors cursor-pointer"
                 >
-                  <IconPlus className="w-4 h-4" stroke={1.75} aria-hidden="true" />
-                  <span>{notes.length === 0 ? 'Write first note' : 'New Note'}</span>
+                  {notes.length !== 0 && (
+                    <IconPlus className="w-4 h-4" stroke={1.75} aria-hidden="true" />
+                  )}
+                  <span>{notes.length === 0 ? 'Start writing' : 'New Note'}</span>
                 </button>
               </div>
             </div>
