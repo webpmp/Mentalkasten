@@ -190,6 +190,7 @@ export const RolodexView: React.FC<RolodexViewProps> = ({
   const [isScrubbing, setIsScrubbing] = useState<boolean>(false);
   const [isMetadataSheetOpen, setIsMetadataSheetOpen] = useState<boolean>(false);
   const [isCardEditing, setIsCardEditing] = useState<boolean>(false);
+  const [isCardSketching, setIsCardSketching] = useState<boolean>(false);
   const [searchScope, setSearchScope] = useState<SearchScope>('all');
   const [scopeMenuOpen, setScopeMenuOpen] = useState<boolean>(false);
   const scopeMenuRef = useRef<HTMLDivElement | null>(null);
@@ -1012,9 +1013,11 @@ export const RolodexView: React.FC<RolodexViewProps> = ({
                           {isFront ? (
                             <div
                               ref={activeCardWrapperRef}
-                              style={{ boxShadow: pose.boxShadow }}
+                              style={{ boxShadow: isCardSketching ? undefined : pose.boxShadow }}
                               className={`rounded-2xl md:max-h-none md:overflow-visible ${
-                                isCardEditing
+                                isCardSketching
+                                  ? 'h-auto self-start w-full flex flex-col'
+                                  : isCardEditing
                                   ? 'flex-1 min-h-0 h-full max-h-none flex flex-col'
                                   : 'max-h-[415px] overflow-y-auto'
                               }`}
@@ -1043,9 +1046,10 @@ export const RolodexView: React.FC<RolodexViewProps> = ({
                                   triggerSearchPulse();
                                   requestAnimationFrame(() => searchInputRef?.current?.focus());
                                 }}
-                                onBodyModeChange={(mode) =>
-                                  setIsCardEditing(mode === 'edit' || mode === 'sketch')
-                                }
+                                onBodyModeChange={(mode) => {
+                                  setIsCardEditing(mode === 'edit' || mode === 'sketch');
+                                  setIsCardSketching(mode === 'sketch');
+                                }}
                               />
                             </div>
                           ) : (

@@ -833,8 +833,10 @@ export const NoteCardEditor: React.FC<NoteCardEditorProps> = ({
 
   return (
     <article
-      className={`relative flex flex-col rounded-2xl bg-[var(--surface)] border border-[var(--border)] shadow-[0_14px_40px_-14px_rgba(0,0,0,0.08)] overflow-hidden transition-[height] duration-200 ease-out motion-reduce:transition-none ${
-        lockedHeight
+      className={`relative flex flex-col rounded-2xl bg-[var(--surface)] border border-[var(--border)] shadow-[0_14px_40px_-14px_rgba(0,0,0,0.08)] ${
+        bodyMode === 'sketch' ? 'h-auto self-start w-full' : 'overflow-hidden'
+      } transition-[height] duration-200 ease-out motion-reduce:transition-none ${
+        lockedHeight && bodyMode !== 'sketch'
           ? bodyMode === 'edit'
             ? 'flex-1 min-h-0 h-[calc(100dvh-132px)] max-h-none sm:h-[min(70dvh,760px)]'
             : 'h-[450px] sm:h-[480px]'
@@ -1156,12 +1158,14 @@ export const NoteCardEditor: React.FC<NoteCardEditorProps> = ({
       <div className="relative flex-1 min-h-0 flex flex-col">
         {/* Main Card Body — Title & Prose Hero */}
         <div
-          className={`flex-1 flex flex-col px-5 sm:px-8 ${
-            lockedHeight
-              ? 'min-h-0 pt-5 pb-3 overflow-hidden'
+          className={`flex flex-col px-5 sm:px-8 ${
+            bodyMode === 'sketch'
+              ? 'pt-5 pb-5'
+              : lockedHeight
+              ? 'flex-1 min-h-0 pt-5 pb-3 overflow-hidden'
               : compact
-              ? 'min-h-[280px] pt-6 pb-5'
-              : 'min-h-[340px] pt-6 pb-5'
+              ? 'flex-1 min-h-[280px] pt-6 pb-5'
+              : 'flex-1 min-h-[340px] pt-6 pb-5'
           }`}
         >
           {bodyMode !== 'sketch' && (
@@ -1340,7 +1344,7 @@ export const NoteCardEditor: React.FC<NoteCardEditorProps> = ({
                 onTouchMove={(e) => e.stopPropagation()}
                 onPointerDown={(e) => e.stopPropagation()}
                 onPointerMove={(e) => e.stopPropagation()}
-                className="flex-1 min-h-0 flex flex-col overflow-hidden overscroll-contain paper-scroll"
+                className="w-full h-auto flex flex-col pb-4 md:pb-5"
               >
                 <SketchCanvas
                   ref={sketchCanvasRef}
