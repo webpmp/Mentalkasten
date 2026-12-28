@@ -189,6 +189,41 @@ export function loadPersistedState(): AppPersistedState {
           }
         : createSeedDraft();
 
+    const drafts: WorkbenchDraft[] = Array.isArray(parsed.drafts)
+      ? parsed.drafts
+          .filter(
+            (d): d is WorkbenchDraft =>
+              Boolean(d) && typeof d === 'object' && typeof d.content === 'string'
+          )
+          .map((d, idx) => ({
+            id: typeof d.id === 'string' && d.id.trim() ? d.id : `draft-${idx + 1}`,
+            title: typeof d.title === 'string' ? d.title : '',
+            content: d.content,
+            focalNoteId: typeof d.focalNoteId === 'string' ? d.focalNoteId : null,
+            status:
+              d.status === 'ready' || d.status === 'archived' || d.status === 'draft'
+                ? d.status
+                : 'draft',
+            linkedNoteIds: Array.isArray(d.linkedNoteIds)
+              ? d.linkedNoteIds.filter((id): id is string => typeof id === 'string')
+              : undefined,
+            sketches: sanitizeSketchesArray(d.sketches),
+            updatedAt: typeof d.updatedAt === 'number' ? d.updatedAt : Date.now(),
+          }))
+      : [
+          {
+            ...draft,
+            id: draft.id ?? 'draft-1',
+            status: draft.status ?? 'draft',
+          },
+        ];
+
+    const activeDraftId =
+      typeof parsed.activeDraftId === 'string' &&
+      drafts.some((d) => d.id === parsed.activeDraftId)
+        ? parsed.activeDraftId
+        : drafts[0]?.id ?? 'draft-1';
+
     return {
       version: 2,
       notes: sanitizedNotes,
@@ -198,6 +233,8 @@ export function loadPersistedState(): AppPersistedState {
       slipboxFilter,
       rolodexFilter,
       draft,
+      drafts,
+      activeDraftId,
       settings: sanitizeAppSettings(parsed.settings),
     };
   } catch {

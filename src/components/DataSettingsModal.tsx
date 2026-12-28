@@ -56,6 +56,7 @@ interface DataSettingsModalProps {
   ) => { importedCount: number; skippedCount: number };
   onRestoreBackup: (backup: ParsedWorkspaceBackup) => void;
   onResetDemoData: () => void;
+  onClearAllNotes?: () => void;
   onOpenPrintModal: () => void;
 }
 
@@ -105,9 +106,11 @@ export const DataSettingsModal: React.FC<DataSettingsModalProps> = ({
   onImportData,
   onRestoreBackup,
   onResetDemoData,
+  onClearAllNotes,
   onOpenPrintModal,
 }) => {
   const [confirmReset, setConfirmReset] = useState(false);
+  const [confirmClear, setConfirmClear] = useState(false);
   const [lastBackupAt, setLastBackupAt] = useState<number | null>(() => loadLastBackupAt());
   const [pendingRestore, setPendingRestore] = useState<{
     fileName: string;
@@ -905,14 +908,64 @@ export const DataSettingsModal: React.FC<DataSettingsModalProps> = ({
             )}
           </div>
 
-          {/* Reset to Demo Data */}
+          {/* Start fresh / Clear all notes */}
+          {onClearAllNotes && notes.length > 0 && (
+            <div className="pt-4 border-t border-[var(--border)] flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <div className="text-sm font-semibold text-[var(--text-primary)]">
+                  Start fresh
+                </div>
+                <p className="text-sm text-[var(--text-secondary)] mt-0.5">
+                  Clear all local notes so you can start your own Zettelkasten at ID 1. Back up first if you want to keep anything.
+                </p>
+              </div>
+              {confirmClear ? (
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onClearAllNotes();
+                      setConfirmClear(false);
+                      setFeedback({
+                        kind: 'success',
+                        message: 'All notes cleared. Create your first note at ID 1.',
+                      });
+                    }}
+                    className="px-4 min-h-[44px] text-sm font-medium text-white rounded-full cursor-pointer whitespace-nowrap"
+                    style={{ backgroundColor: 'var(--danger-fg)' }}
+                  >
+                    Clear all notes
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setConfirmClear(false)}
+                    className="px-4 min-h-[44px] text-sm text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer"
+                  >
+                    Cancel
+                  </button>
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => setConfirmClear(true)}
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 min-h-[40px] md:min-h-[44px] text-sm font-medium text-[var(--text-secondary)] hover:text-[var(--danger-fg)] border border-[var(--border)] hover:border-[var(--danger-border)] hover:bg-[var(--danger-bg)] rounded-xl transition-colors cursor-pointer whitespace-nowrap"
+                >
+                  <span>Clear all notes</span>
+                </button>
+              )}
+            </div>
+          )}
+
+          {/* Reset to Demo Data / Load sample notes */}
           <div className="pt-4 border-t border-[var(--border)] flex flex-wrap items-center justify-between gap-3">
             <div>
               <div className="text-sm font-semibold text-[var(--text-primary)]">
-                Reset to Demo Data
+                {notes.length === 0 ? 'Load sample notes' : 'Reset to Demo Data'}
               </div>
               <p className="text-sm text-[var(--text-secondary)] mt-0.5">
-                Restore the 9 sample notes and starter workbench draft.
+                {notes.length === 0
+                  ? 'Bring back the 9 sample notes and starter workbench draft.'
+                  : 'Restore the 9 sample notes and starter workbench draft.'}
               </p>
             </div>
             {confirmReset ? (

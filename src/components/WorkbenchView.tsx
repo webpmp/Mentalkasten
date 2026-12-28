@@ -1,8 +1,11 @@
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
   IconAlertTriangle,
+  IconArchive,
+  IconArchiveOff,
   IconBrush,
   IconCheck,
+  IconChevronDown,
   IconCircleCheck,
   IconCopy,
   IconDownload,
@@ -54,7 +57,11 @@ interface WorkbenchViewProps {
   notes: Note[];
   noteOrder: string[];
   draft: WorkbenchDraft;
+  drafts?: WorkbenchDraft[];
+  activeDraftId?: string | null;
   onUpdateDraft: (patch: Partial<WorkbenchDraft>) => void;
+  onSelectDraft?: (draftId: string) => void;
+  onCreateDraft?: () => void;
   onSaveDraftAsCard: () => void;
   onInspectNoteInSlipBox: (noteId: string) => void;
   showPrintGuides?: boolean;
@@ -85,7 +92,11 @@ export const WorkbenchView: React.FC<WorkbenchViewProps> = ({
   notes,
   noteOrder,
   draft,
+  drafts,
+  activeDraftId,
   onUpdateDraft,
+  onSelectDraft,
+  onCreateDraft,
   onSaveDraftAsCard,
   onInspectNoteInSlipBox,
   showPrintGuides = false,
@@ -99,6 +110,63 @@ export const WorkbenchView: React.FC<WorkbenchViewProps> = ({
   const [isDragOver, setIsDragOver] = useState(false);
   const [copied, setCopied] = useState(false);
   const [confirmClear, setConfirmClear] = useState(false);
+  const [draftSwitcherOpen, setDraftSwitcherOpen] = useState(false);
+  const [draftSearch, setDraftSearch] = useState('');
+  const [draftFilterTab, setDraftFilterTab] = useState<'active' | 'archived'>('active');
+  const draftSwitcherRef = useRef<HTMLDivElement | null>(null);
+  const draftSearchRef = useRef<HTMLInputElement | null>(null);
+
+  const allDrafts = useMemo<WorkbenchDraft[]>(() => {
+    if (drafts && drafts.length > 0) return drafts;
+    return [{ ...draft, id: draft.id ?? 'draft-1', status: draft.status ?? 'draft' }];
+  }, [drafts, draft]);
+
+  const currentDraftId = activeDraftId ?? draft.id ?? allDrafts[0]?.id ?? 'draft-1';
+  const currentDraftStatus = draft.status ?? 'draft';
+
+  useEffect(() => {
+    if (!draftSwitcherOpen) return;
+    const handleOutside = (e: MouseEvent) => {
+      if (
+        draftSwitcherRef.current &&
+        !draftSwitcherRef.current.contains(e.target as Node)
+      ) {
+        setDraftSwitcherOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleOutside);
+    requestAnimationFrame(() => draftSearchRef.current?.focus());
+    return () => document.removeEventListener('mousedown', handleOutside);
+  }, [draftSwitcherOpen]);
+
+  const filteredDrafts = useMemo(() => {
+    const q = draftSearch.trim().toLowerCase();
+    return [...allDrafts]
+      .filter((d) => {
+        const st = d.status ?? 'draft';
+        if (draftFilterTab === 'archived' && st !== 'archived') return false;
+        if (draftFilterTab === 'active' && st === 'archived') return false;
+        if (!q) return true;
+        return (
+          (d.title || '').toLowerCase().includes(q) ||
+          (d.content || '').toLowerCase().includes(q) ||
+          st.toLowerCase().includes(q)
+        );
+      })
+      .sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+  }, [allDrafts, draftSearch, draftFilterTab]);
+
+  const getBodySnippet = (body: string, query: string): string | null => {
+    const q = query.trim().toLowerCase();
+    if (!q || !body) return null;
+    const idx = body.toLowerCase().indexOf(q);
+    if (idx === -1) return null;
+    const start = Math.max(0, idx - 24);
+    const end = Math.min(body.length, idx + q.length + 48);
+    const prefix = start > 0 ? '…' : '';
+    const suffix = end < body.length ? '…' : '';
+    return `${prefix}${body.slice(start, end).replace(/\s+/g, ' ').trim()}${suffix}`;
+  };
   const [saveStatus, setSaveStatus] = useState<'saved' | 'saving'>('saved');
   const isFirstDraftRender = useRef(true);
 
@@ -719,9 +787,174 @@ export const WorkbenchView: React.FC<WorkbenchViewProps> = ({
                 <IconFilePlus className="w-4 h-4 shrink-0" stroke={1.75} aria-hidden="true" />
                 <span>Add to Box</span>
               </button>
+
+              {onSelectDraft && (
+                <div ref={draftSwitcherRef} className="relative">
+                  <button
+                    type="button"
+                    aria-haspopup="dialog"
+                    aria-expanded={draftSwitcherOpen}
+                    onClick={() => {
+                      setDraftSearch('');
+                      setDraftSwitcherOpen((v) => !v);
+                    }}
+                    className="inline-flex items-center gap-1 px-2.5 h-9 text-xs font-medium md:px-3 md:h-auto md:min-h-[44px] md:text-sm text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-muted)] border border-[var(--border)] rounded-xl transition-colors cursor-pointer whitespace-nowrap"
+                  >
+                    <span>Drafts ({allDrafts.length})</span>
+                    <IconChevronDown className="w-3.5 h-3.5 shrink-0" stroke={1.75} aria-hidden="true" />
+                  </button>
+
+                  {draftSwitcherOpen && (
+                    <div
+                      role="dialog"
+                      aria-label="Draft switcher"
+                      onKeyDown={(e) => {
+                        if (e.key === 'Escape') {
+                          e.preventDefault();
+                          setDraftSwitcherOpen(false);
+                        }
+                      }}
+                      className="fixed inset-x-3 bottom-3 sm:inset-auto sm:left-0 sm:top-[calc(100%+6px)] z-50 sm:w-80 rounded-2xl border border-[var(--border)] bg-[var(--surface)] shadow-[0_20px_48px_-12px_rgba(0,0,0,0.22)] p-2.5"
+                    >
+                      <div className="flex items-center gap-2 mb-2">
+                        <input
+                          ref={draftSearchRef}
+                          type="text"
+                          value={draftSearch}
+                          onChange={(e) => setDraftSearch(e.target.value)}
+                          placeholder="Search drafts…"
+                          aria-label="Search drafts"
+                          className="flex-1 min-w-0 px-2.5 py-1.5 text-xs rounded-lg border border-[var(--border)] bg-[var(--surface-muted)]/40 text-[var(--text-primary)] placeholder:text-[var(--text-muted)] outline-none focus:border-[var(--border-strong)] focus:ring-2 focus:ring-[var(--text-primary)]/10"
+                        />
+                        {onCreateDraft && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              onCreateDraft();
+                              setDraftSwitcherOpen(false);
+                            }}
+                            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium theme-cta cursor-pointer whitespace-nowrap shrink-0"
+                          >
+                            <IconPlus className="w-3.5 h-3.5" stroke={1.75} aria-hidden="true" />
+                            <span>New</span>
+                          </button>
+                        )}
+                      </div>
+
+                      <div className="inline-flex items-center gap-1 p-0.5 mb-2 rounded-lg bg-[var(--surface-muted)] border border-[var(--border)] text-xs">
+                        {(['active', 'archived'] as const).map((tab) => (
+                          <button
+                            key={tab}
+                            type="button"
+                            onClick={() => setDraftFilterTab(tab)}
+                            className={`px-2.5 py-1 rounded-md capitalize transition-colors cursor-pointer ${
+                              draftFilterTab === tab
+                                ? 'bg-[var(--surface)] text-[var(--text-primary)] font-medium shadow-xs'
+                                : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                            }`}
+                          >
+                            {tab}
+                          </button>
+                        ))}
+                      </div>
+
+                      <ul className="max-h-64 overflow-y-auto overscroll-contain space-y-1">
+                        {filteredDrafts.length === 0 ? (
+                          <li className="px-2.5 py-4 text-center text-xs text-[var(--text-muted)]">
+                            No {draftFilterTab} drafts found.
+                          </li>
+                        ) : (
+                          filteredDrafts.map((d) => {
+                            const dId = d.id ?? 'draft-1';
+                            const dStatus = d.status ?? 'draft';
+                            const isCurrent = dId === currentDraftId;
+                            const snippet = getBodySnippet(d.content, draftSearch);
+                            return (
+                              <li key={dId}>
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    onSelectDraft(dId);
+                                    setDraftSwitcherOpen(false);
+                                  }}
+                                  className={`w-full text-left px-2.5 py-2 rounded-xl transition-colors cursor-pointer ${
+                                    isCurrent
+                                      ? 'bg-[var(--surface-muted)] text-[var(--text-primary)]'
+                                      : 'hover:bg-[var(--surface-muted)]/60 text-[var(--text-primary)]'
+                                  }`}
+                                >
+                                  <div className="flex items-center justify-between gap-2">
+                                    <span className="text-xs font-medium truncate">
+                                      {d.title?.trim() || 'Untitled draft'}
+                                    </span>
+                                    <span className="shrink-0 text-[10px] font-medium capitalize px-1.5 py-0.5 rounded-full bg-[var(--surface)] border border-[var(--border)] text-[var(--text-secondary)]">
+                                      {dStatus}
+                                    </span>
+                                  </div>
+                                  {snippet && (
+                                    <p className="text-[11px] text-[var(--text-muted)] truncate mt-0.5">
+                                      {snippet}
+                                    </p>
+                                  )}
+                                  <div className="text-[10px] text-[var(--text-muted)] mt-0.5 tabular-nums">
+                                    {new Date(d.updatedAt || Date.now()).toLocaleDateString(undefined, {
+                                      month: 'short',
+                                      day: 'numeric',
+                                      hour: 'numeric',
+                                      minute: '2-digit',
+                                    })}
+                                  </div>
+                                </button>
+                              </li>
+                            );
+                          })
+                        )}
+                      </ul>
+                    </div>
+                  )}
+                </div>
+              )}
             </div>
 
             <div className="flex items-center gap-0.5 md:gap-1.5">
+              <button
+                type="button"
+                onClick={() =>
+                  onUpdateDraft({
+                    status: currentDraftStatus === 'ready' ? 'draft' : 'ready',
+                  })
+                }
+                title={currentDraftStatus === 'ready' ? 'Mark as Draft' : 'Mark Ready'}
+                aria-label={currentDraftStatus === 'ready' ? 'Mark as Draft' : 'Mark Ready'}
+                className={`inline-flex items-center justify-center gap-1.5 w-9 h-9 md:w-auto md:h-auto md:px-2.5 md:min-h-[44px] text-xs font-medium rounded-xl transition-colors cursor-pointer whitespace-nowrap ${
+                  currentDraftStatus === 'ready'
+                    ? 'text-[var(--perm-accent)] bg-[var(--surface-muted)]'
+                    : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-muted)]'
+                }`}
+              >
+                <IconCircleCheck className="w-4 h-4 shrink-0" stroke={1.75} aria-hidden="true" />
+                <span className="hidden lg:inline">
+                  {currentDraftStatus === 'ready' ? 'Ready' : 'Mark Ready'}
+                </span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() =>
+                  onUpdateDraft({
+                    status: currentDraftStatus === 'archived' ? 'draft' : 'archived',
+                  })
+                }
+                title={currentDraftStatus === 'archived' ? 'Unarchive draft' : 'Archive draft'}
+                aria-label={currentDraftStatus === 'archived' ? 'Unarchive draft' : 'Archive draft'}
+                className="inline-flex items-center justify-center w-9 h-9 md:w-11 md:h-11 md:min-h-[44px] md:min-w-[44px] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-muted)] rounded-xl transition-colors cursor-pointer"
+              >
+                {currentDraftStatus === 'archived' ? (
+                  <IconArchiveOff className="w-4 h-4 shrink-0" stroke={1.75} aria-hidden="true" />
+                ) : (
+                  <IconArchive className="w-4 h-4 shrink-0" stroke={1.75} aria-hidden="true" />
+                )}
+              </button>
               <button
                 type="button"
                 onClick={() => {
@@ -816,7 +1049,7 @@ export const WorkbenchView: React.FC<WorkbenchViewProps> = ({
         )}
 
         {/* Generous Manuscript Paper Interior */}
-        <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain flex flex-col px-5 sm:px-10 py-6 sm:py-8 pb-24 md:pb-10">
+        <div className="flex-1 min-h-0 overflow-hidden flex flex-col px-5 sm:px-10 pt-6 sm:pt-8">
           {!isSketching && (
             <textarea
               ref={titleRef}
@@ -837,14 +1070,68 @@ export const WorkbenchView: React.FC<WorkbenchViewProps> = ({
           )}
 
           {isSketching ? (
-            <div className="flex-1 min-h-[220px] md:min-h-[340px] flex flex-col">
+            <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain pb-24 md:pb-10 flex flex-col">
               <SketchCanvas
                 onInsertSketch={handleInsertSketch}
                 onCancel={() => setIsSketching(false)}
               />
             </div>
           ) : isPreview ? (
-            <div className="flex-1 flex flex-col">
+            !draft.content.trim() ? (
+              <div
+                role="button"
+                tabIndex={0}
+                onClick={() => {
+                  setIsPreview(false);
+                  requestAnimationFrame(() => draftTextareaRef.current?.focus());
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    setIsPreview(false);
+                    requestAnimationFrame(() => draftTextareaRef.current?.focus());
+                  }
+                }}
+                className="flex-1 min-h-0 overflow-y-auto overscroll-contain pb-24 md:pb-10 w-full flex flex-col items-center justify-center text-center cursor-text px-4"
+              >
+                <p className="font-serif text-xl font-medium tracking-tight text-[var(--text-primary)]">
+                  Connect the dots.!
+                </p>
+                <p className="text-sm text-[var(--text-secondary)] mt-1.5 max-w-sm leading-relaxed">
+                  {notes.length === 0 ? (
+                    <>
+                      Assemble essays, talks, memos, or outlines here. Once you add cards to your Slip Box, you can pull them in and link them using{' '}
+                      <IconLink
+                        className="w-4 h-4 inline-block align-text-bottom mx-0.5 text-[var(--text-secondary)]"
+                        stroke={1.75}
+                        aria-hidden="true"
+                      />.
+                    </>
+                  ) : (
+                    <>
+                      Assemble your ideas into essays, talks, memos, or outlines by pulling in and linking the cards from your Slip Box using{' '}
+                      <IconLink
+                        className="w-4 h-4 inline-block align-text-bottom mx-0.5 text-[var(--text-secondary)]"
+                        stroke={1.75}
+                        aria-hidden="true"
+                      />.
+                    </>
+                  )}
+                </p>
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setIsPreview(false);
+                    requestAnimationFrame(() => draftTextareaRef.current?.focus());
+                  }}
+                  className="mt-4 inline-flex items-center gap-2 px-4 min-h-[44px] text-sm font-medium theme-cta rounded-full transition-colors cursor-pointer"
+                >
+                  <span>Start drafting</span>
+                </button>
+              </div>
+            ) : (
+            <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain pb-24 md:pb-10 flex flex-col">
               <div className="max-w-[68ch]">
                 {draftPages.length <= 1 ? (
                   <MarkdownView
@@ -885,22 +1172,59 @@ export const WorkbenchView: React.FC<WorkbenchViewProps> = ({
                 </div>
               )}
             </div>
+            )
           ) : (
-            <div className="relative flex-1 flex flex-col min-h-[420px]">
+            <div className="relative flex-1 min-h-0 flex flex-col">
               <MarkdownEditorToolbar
                 onAction={handleDraftToolbarAction}
-                className="mb-3.5"
+                className="shrink-0 mb-3.5"
               />
-              <textarea
-                ref={draftTextareaRef}
-                value={draft.content}
-                onChange={handleDraftChange}
-                onKeyDown={handleDraftKeyDown}
-                onFocus={() => setIsDraftFocused(true)}
-                onBlur={() => setIsDraftFocused(false)}
-                placeholder="Write in Markdown (or use Apple Pencil Scribble)... Open Pull Notes to insert cards, or type [[ to link a note."
-                className="w-full min-h-[260px] bg-transparent resize-none overflow-hidden text-base sm:text-[17px] leading-relaxed text-[var(--text-primary)]/90 placeholder:text-[var(--text-muted)] focus:outline-none"
-              />
+              <div className="relative flex-1 min-h-0 overflow-y-auto overscroll-contain pb-24 md:pb-10 flex flex-col">
+                {!draft.content.trim() && !isDraftFocused && (
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center px-4 pb-24 md:pb-10 select-none"
+                  >
+                    <p className="font-serif text-xl font-medium tracking-tight text-[var(--text-primary)]">
+                      Connect the dots.!
+                    </p>
+                    <p className="text-sm text-[var(--text-secondary)] mt-1.5 max-w-sm leading-relaxed">
+                      {notes.length === 0 ? (
+                        <>
+                          Assemble essays, talks, memos, or outlines here. Once you add cards to your Slip Box, you can pull them in and link them using{' '}
+                          <IconLink
+                            className="w-4 h-4 inline-block align-text-bottom mx-0.5 text-[var(--text-secondary)]"
+                            stroke={1.75}
+                            aria-hidden="true"
+                          />.
+                        </>
+                      ) : (
+                        <>
+                          Assemble your ideas into essays, talks, memos, or outlines by pulling in and linking the cards from your Slip Box using{' '}
+                          <IconLink
+                            className="w-4 h-4 inline-block align-text-bottom mx-0.5 text-[var(--text-secondary)]"
+                            stroke={1.75}
+                            aria-hidden="true"
+                          />.
+                        </>
+                      )}
+                    </p>
+                    <span className="mt-4 inline-flex items-center gap-2 px-4 min-h-[44px] text-sm font-medium theme-cta rounded-full">
+                      Start drafting
+                    </span>
+                  </div>
+                )}
+                <textarea
+                  ref={draftTextareaRef}
+                  value={draft.content}
+                  onChange={handleDraftChange}
+                  onKeyDown={handleDraftKeyDown}
+                  onFocus={() => setIsDraftFocused(true)}
+                  onBlur={() => setIsDraftFocused(false)}
+                  placeholder=""
+                  className="relative z-10 w-full flex-1 min-h-[260px] bg-transparent resize-none overflow-hidden text-base sm:text-[17px] leading-relaxed text-[var(--text-primary)]/90 focus:outline-none"
+                />
+              </div>
 
               {/* [[ Wikilink Autocomplete Popover */}
               {wikiPicker !== null && (

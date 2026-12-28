@@ -39,10 +39,15 @@ export interface BacklinkEntry {
   relationship: LinkRelationship;
 }
 
+export type DraftStatus = 'draft' | 'ready' | 'archived';
+
 export interface WorkbenchDraft {
+  id?: string;
   title: string;
   content: string;
   focalNoteId: string | null;
+  status?: DraftStatus;
+  linkedNoteIds?: string[];
   sketches?: NoteSketch[];
   updatedAt: number;
 }
@@ -85,5 +90,7 @@ export interface AppPersistedState {
   slipboxFilter: SlipBoxFilter;
   rolodexFilter: 'all' | NoteType;
   draft: WorkbenchDraft;
+  drafts?: WorkbenchDraft[];
+  activeDraftId?: string | null;
   settings: AppSettings;
 }

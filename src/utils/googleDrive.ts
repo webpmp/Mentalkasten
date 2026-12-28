@@ -3,6 +3,7 @@ export const BACKUP_FOLDER_NAME = 'Mentalkasten';
 export const NOTES_FOLDER_NAME = 'Notes';
 export const MARKDOWN_FOLDER_NAME = 'Markdown';
 export const BACKUP_FILE_NAME = 'mentalkasten-backup.json';
+export const MANIFEST_FILE_NAME = 'mentalkasten.json';
 export const MARKDOWN_ZIP_FILE_NAME = 'mentalkasten-markdown.zip';
 const FOLDER_MIME_TYPE = 'application/vnd.google-apps.folder';
 
@@ -563,4 +564,174 @@ export async function downloadBackup(
   }
 
   return res.json();
+}
+
+export interface MentalkastenManifest {
+  version: number;
+  updatedAt: string;
+  notes: Array<{ id: string; path: string }>;
+  drafts: Array<{ id: string; path: string; status: 'draft' | 'ready' | 'archived' }>;
+}
+
+/**
+ * Derive a safe root-level Markdown filename for a Workbench draft (relative path only).
+ */
+export function getDraftFileName(draft: { id?: string; title?: string }): string {
+  const base = (draft.title || draft.id || 'untitled-draft')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 64);
+  return `${base || draft.id || 'untitled-draft'}.md`;
+}
+
+/**
+ * Serialize a Workbench draft as Markdown with YAML frontmatter for root-level Drive storage.
+ */
+export function formatDraftAsMarkdown(draft: {
+  id?: string;
+  title: string;
+  content: string;
+  status?: 'draft' | 'ready' | 'archived';
+  updatedAt: number;
+  linkedNoteIds?: string[];
+}): string {
+  const id = draft.id || 'draft-1';
+  const status = draft.status || 'draft';
+  const updatedIso = new Date(draft.updatedAt || Date.now()).toISOString();
+  const lines = [
+    '---',
+    `id: ${JSON.stringify(id)}`,
+    `title: ${JSON.stringify(draft.title || 'Untitled draft')}`,
+    `status: ${status}`,
+    `updatedAt: ${JSON.stringify(updatedIso)}`,
+  ];
+  if (draft.linkedNoteIds && draft.linkedNoteIds.length > 0) {
+    lines.push('linkedNoteIds:');
+    for (const noteId of draft.linkedNoteIds) {
+      lines.push(`  - ${JSON.stringify(noteId)}`);
+    }
+  }
+  lines.push('---', '');
+  lines.push(draft.content || '');
+  return lines.join('\n');
+}
+
+/**
+ * Build the root `mentalkasten.json` manifest using relative paths only:
+ * `notes/<id>.md` for atomic Slip Box cards and `<filename>.md` for Workbench drafts.
+ */
+export function buildMentalkastenManifest(
+  notes: Array<{ id: string }>,
+  drafts: Array<{ id?: string; title?: string; status?: 'draft' | 'ready' | 'archived' }>
+): MentalkastenManifest {
+  return {
+    version: 1,
+    updatedAt: new Date().toISOString(),
+    notes: notes.map((n) => ({
+      id: n.id,
+      path: `notes/${n.id}.md`,
+    })),
+    drafts: drafts.map((d, idx) => ({
+      id: d.id || `draft-${idx + 1}`,
+      path: getDraftFileName(d),
+      status: d.status || 'draft',
+    })),
+  };
+}
+
+/**
+ * Parse a root-level Markdown file into a WorkbenchDraft.
+ * Untracked `.md` files without frontmatter default cleanly to `status: 'draft'`.
+ */
+export function parseDraftMarkdown(
+  filename: string,
+  raw: string
+): {
+  id: string;
+  title: string;
+  content: string;
+  focalNoteId: string | null;
+  status: 'draft' | 'ready' | 'archived';
+  linkedNoteIds?: string[];
+  updatedAt: number;
+} {
+  const stem = filename.replace(/\.md$/i, '');
+  let id = stem;
+  let title = stem;
+  let status: 'draft' | 'ready' | 'archived' = 'draft';
+  let updatedAt = Date.now();
+  let linkedNoteIds: string[] | undefined;
+  let content = raw;
+
+  const fmMatch = raw.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n?/);
+  if (fmMatch) {
+    const fm = fmMatch[1];
+    content = raw.slice(fmMatch[0].length);
+    const idMatch = fm.match(/^id:\s*(.+)$/m);
+    if (idMatch) id = idMatch[1].trim().replace(/^["']|["']$/g, '');
+    const titleMatch = fm.match(/^title:\s*(.+)$/m);
+    if (titleMatch) title = titleMatch[1].trim().replace(/^["']|["']$/g, '');
+    const statusMatch = fm.match(/^status:\s*(draft|ready|archived)\s*$/m);
+    if (statusMatch) status = statusMatch[1] as 'draft' | 'ready' | 'archived';
+    const updatedMatch = fm.match(/^updatedAt:\s*(.+)$/m);
+    if (updatedMatch) {
+      const parsed = Date.parse(updatedMatch[1].trim().replace(/^["']|["']$/g, ''));
+      if (Number.isFinite(parsed)) updatedAt = parsed;
+    }
+    const listMatch = fm.match(/^linkedNoteIds:\s*\r?\n((?:\s*-\s*.+\r?\n?)+)/m);
+    if (listMatch) {
+      linkedNoteIds = listMatch[1]
+        .split(/\r?\n/)
+        .map((line) => line.replace(/^\s*-\s*/, '').trim().replace(/^["']|["']$/g, ''))
+        .filter(Boolean);
+    }
+  }
+
+  return {
+    id,
+    title,
+    content,
+    focalNoteId: null,
+    status,
+    linkedNoteIds,
+    updatedAt,
+  };
+}
+
+/**
+ * Scan the connected Google Drive root folder for root-level `.md` draft files,
+ * ignoring subfolders (such as `notes/`) and `mentalkasten.json`.
+ */
+export async function listRootDraftMarkdownFiles(
+  accessToken: string,
+  rootFolderId: string
+): Promise<DriveBackupFile[]> {
+  const query = `'${rootFolderId}' in parents and trashed=false and mimeType!='${FOLDER_MIME_TYPE}' and name != '${MANIFEST_FILE_NAME}'`;
+  const params = new URLSearchParams({
+    q: query,
+    pageSize: '100',
+    orderBy: 'modifiedTime desc',
+    fields: 'files(id,name,modifiedTime,size)',
+    spaces: 'drive',
+  });
+
+  const res = await fetch(`${DRIVE_FILES_URL}?${params.toString()}`, {
+    method: 'GET',
+    headers: {
+      Authorization: `Bearer ${accessToken}`,
+    },
+  });
+
+  if (res.status === 401) {
+    clearTokenCache();
+  }
+  if (!res.ok) {
+    throw new Error(
+      await readDriveError(res, 'Failed to list root Markdown drafts on Google Drive')
+    );
+  }
+
+  const data = (await res.json()) as { files?: DriveBackupFile[] };
+  return (data.files ?? []).filter((f) => /\.md$/i.test(f.name));
 }

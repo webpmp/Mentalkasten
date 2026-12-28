@@ -787,15 +787,54 @@ export const SlipBoxView: React.FC<SlipBoxViewProps> = ({
               className="md:hidden pointer-events-none absolute top-0 inset-x-0 h-3.5 bg-gradient-to-b from-[var(--surface-muted)]/95 to-transparent z-10"
             />
             {visibleDrawerCards.length === 0 ? (
-              <div className="py-16 px-4 text-center">
-                <p className="text-sm font-medium text-[var(--text-primary)]">
-                  No slips in this tray
-                </p>
-                <p className="text-sm text-[var(--text-secondary)] mt-1">
-                  {filter === 'archived'
-                    ? 'Archived notes appear here when moved out of your active slip box.'
-                    : 'Capture a new slip or switch tabs to browse other notes.'}
-                </p>
+              <div className="relative flex-1 min-h-[340px] flex flex-col items-center justify-center py-16 px-4 text-center overflow-hidden">
+                {notes.length === 0 && (
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 overflow-hidden select-none flex justify-center"
+                    style={{
+                      maskImage:
+                        'radial-gradient(ellipse at center, transparent 10%, black 70%)',
+                      WebkitMaskImage:
+                        'radial-gradient(ellipse at center, transparent 10%, black 70%)',
+                    }}
+                  >
+                    <div className="w-full h-full pt-2 pb-1 flex flex-col -space-y-5">
+                      {Array.from({ length: 10 }).map((_, idx) => (
+                        <div
+                          key={idx}
+                          className="flex-1 min-h-0 w-full rounded-lg border border-[var(--border-strong)]/45 bg-[var(--surface)]/45 shadow-[0_-1px_4px_rgba(0,0,0,0.04)] overflow-hidden"
+                          style={{ opacity: 0.55 + (idx / 9) * 0.45 }}
+                        >
+                          <div className="h-4 w-full border-b border-[var(--border-strong)]/25 bg-[var(--surface)]/30" />
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                <div className="relative z-10 flex flex-col items-center">
+                  <p className="font-serif text-xl font-medium tracking-tight text-[var(--text-primary)]">
+                    {notes.length === 0 ? 'A fresh slip box' : 'No slips in this tray'}
+                  </p>
+                  <p className="text-sm text-[var(--text-secondary)] mt-1 max-w-xs">
+                    {notes.length === 0
+                      ? 'Every Mentalkasten begins with a single idea. Write your first card to get started.'
+                      : filter === 'archived'
+                      ? 'Archived notes appear here when moved out of your active slip box.'
+                      : 'Capture a new slip or switch tabs to browse other notes.'}
+                  </p>
+                  {notes.length === 0 && (
+                    <button
+                      type="button"
+                      onClick={() => onOpenCapture('permanent')}
+                      className="mt-4 inline-flex items-center gap-2 px-4 min-h-[44px] text-sm font-medium theme-cta rounded-full transition-colors cursor-pointer"
+                    >
+                      <IconPlus className="w-4 h-4" stroke={1.75} aria-hidden="true" />
+                      <span>Write first note</span>
+                    </button>
+                  )}
+                </div>
               </div>
             ) : (
               <DndContext

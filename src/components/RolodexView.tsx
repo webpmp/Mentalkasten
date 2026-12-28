@@ -779,45 +779,88 @@ export const RolodexView: React.FC<RolodexViewProps> = ({
       {/* Empty State */}
       {deck.length === 0 ? (
         <div className="flex-1 flex flex-col items-center justify-center py-16 text-center">
-          <div className="max-w-sm space-y-3 bg-[var(--surface)] border border-[var(--border)] rounded-2xl p-8 shadow-[0_12px_40px_-12px_rgba(0,0,0,0.06)]">
-            <h2 className="font-serif text-xl font-medium tracking-tight text-[var(--text-primary)]">
-              No matching notes
-            </h2>
-            <p className="text-sm text-[var(--text-secondary)] leading-relaxed">
-              {searchQuery
-                ? `No notes matched "${searchQuery}" under the current filter.`
-                : 'Capture a fleeting thought or literature note to add cards to your deck.'}
-            </p>
-            <div className="flex items-center justify-center gap-2.5 pt-2">
-              {searchQuery ? (
-                <button
-                  type="button"
-                  onClick={() => onSearchChange('')}
-                  className="inline-flex items-center gap-2 px-4 min-h-[44px] text-sm font-medium text-[var(--text-primary)] bg-[var(--surface-muted)] hover:opacity-90 rounded-full transition-colors cursor-pointer"
-                >
-                  <IconRotate className="w-4 h-4" stroke={1.75} aria-hidden="true" />
-                  <span>Clear search</span>
-                </button>
-              ) : rolodexFilter !== 'all' ? (
-                <button
-                  type="button"
-                  onClick={() => onFilterChange('all')}
-                  className="inline-flex items-center gap-2 px-4 min-h-[44px] text-sm font-medium text-[var(--text-primary)] bg-[var(--surface-muted)] hover:opacity-90 rounded-full transition-colors cursor-pointer"
-                >
-                  <IconRotate className="w-4 h-4" stroke={1.75} aria-hidden="true" />
-                  <span>Reset Filters</span>
-                </button>
-              ) : null}
-              <button
-                type="button"
-                onClick={() =>
-                  onOpenCapture(rolodexFilter === 'all' ? 'fleeting' : rolodexFilter)
-                }
-                className="inline-flex items-center gap-2 px-4 min-h-[44px] text-sm font-medium theme-cta rounded-full transition-colors cursor-pointer"
+          <div className="relative w-full max-w-[460px] aspect-[5/3] min-h-[260px] flex flex-col items-center justify-center px-6">
+            {notes.length === 0 ? (
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 select-none translate-y-4"
               >
-                <IconPlus className="w-4 h-4" stroke={1.75} aria-hidden="true" />
-                <span>New Note</span>
-              </button>
+                {/* Card 5 (furthest back) */}
+                <div className="absolute inset-0 rounded-md border border-[var(--border-strong)]/40 bg-[var(--surface)]/25 -translate-y-12 scale-[0.88] origin-top">
+                  <div className="absolute -top-3 left-6 h-3 w-14 rounded-t-sm border border-b-0 border-[var(--border-strong)]/40 bg-[var(--surface)]/30" />
+                </div>
+                {/* Card 4 */}
+                <div className="absolute inset-0 rounded-md border border-[var(--border-strong)]/45 bg-[var(--surface)]/30 -translate-y-9 scale-[0.91] origin-top" />
+                {/* Card 3 */}
+                <div className="absolute inset-0 rounded-md border border-[var(--border-strong)]/50 bg-[var(--surface)]/35 -translate-y-6 scale-[0.94] origin-top">
+                  <div className="absolute -top-3 right-10 h-3 w-16 rounded-t-sm border border-b-0 border-[var(--border-strong)]/50 bg-[var(--surface)]/40" />
+                </div>
+                {/* Card 2 */}
+                <div className="absolute inset-0 rounded-md border border-[var(--border-strong)]/55 bg-[var(--surface)]/45 -translate-y-3 scale-[0.97] origin-top" />
+                {/* Front Card (ruled 3x5 index card) */}
+                <div
+                  className="absolute inset-0 rounded-md border border-[var(--border-strong)]/55 bg-[var(--surface)] shadow-[0_8px_24px_-12px_rgba(0,0,0,0.08)]"
+                  style={{
+                    backgroundImage:
+                      'linear-gradient(to bottom, transparent 0, transparent 39px, color-mix(in srgb, var(--border-strong) 45%, transparent) 39px, color-mix(in srgb, var(--border-strong) 45%, transparent) 41px, transparent 41px), repeating-linear-gradient(to bottom, transparent 0, transparent 23px, color-mix(in srgb, var(--border-strong) 22%, transparent) 23px, color-mix(in srgb, var(--border-strong) 22%, transparent) 24px)',
+                    backgroundPosition: '0 0, 0 41px',
+                    backgroundRepeat: 'no-repeat, repeat',
+                  }}
+                />
+              </div>
+            ) : (
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 rounded-2xl bg-[var(--surface)] border border-[var(--border)] shadow-[0_12px_40px_-12px_rgba(0,0,0,0.06)]"
+              />
+            )}
+
+            <div
+              className={`relative z-10 max-w-sm space-y-3 ${
+                notes.length === 0 ? 'translate-y-4' : ''
+              }`}
+            >
+              <h2 className="font-serif text-xl font-medium tracking-tight text-[var(--text-primary)]">
+                {notes.length === 0 ? 'A fresh slip box' : 'No matching notes'}
+              </h2>
+              <p className="text-sm text-[var(--text-secondary)] leading-relaxed">
+                {notes.length === 0
+                  ? 'Every Mentalkasten begins with a single idea. Write your first card to get started.'
+                  : searchQuery
+                  ? `No notes matched "${searchQuery}" under the current filter.`
+                  : 'Capture a fleeting thought or literature note to add cards to your deck.'}
+              </p>
+              <div className="flex items-center justify-center gap-2.5 pt-2">
+                {searchQuery ? (
+                  <button
+                    type="button"
+                    onClick={() => onSearchChange('')}
+                    className="inline-flex items-center gap-2 px-4 min-h-[44px] text-sm font-medium text-[var(--text-primary)] bg-[var(--surface-muted)] hover:opacity-90 rounded-full transition-colors cursor-pointer"
+                  >
+                    <IconRotate className="w-4 h-4" stroke={1.75} aria-hidden="true" />
+                    <span>Clear search</span>
+                  </button>
+                ) : rolodexFilter !== 'all' ? (
+                  <button
+                    type="button"
+                    onClick={() => onFilterChange('all')}
+                    className="inline-flex items-center gap-2 px-4 min-h-[44px] text-sm font-medium text-[var(--text-primary)] bg-[var(--surface-muted)] hover:opacity-90 rounded-full transition-colors cursor-pointer"
+                  >
+                    <IconRotate className="w-4 h-4" stroke={1.75} aria-hidden="true" />
+                    <span>Reset Filters</span>
+                  </button>
+                ) : null}
+                <button
+                  type="button"
+                  onClick={() =>
+                    onOpenCapture(rolodexFilter === 'all' ? 'fleeting' : rolodexFilter)
+                  }
+                  className="inline-flex items-center gap-2 px-4 min-h-[44px] text-sm font-medium theme-cta rounded-full transition-colors cursor-pointer"
+                >
+                  <IconPlus className="w-4 h-4" stroke={1.75} aria-hidden="true" />
+                  <span>{notes.length === 0 ? 'Write first note' : 'New Note'}</span>
+                </button>
+              </div>
             </div>
           </div>
         </div>

@@ -462,14 +462,69 @@ export default function App() {
   );
 
   const handleUpdateDraft = useCallback((patch: Partial<WorkbenchDraft>) => {
-    setState((prev) => ({
-      ...prev,
-      draft: {
+    setState((prev) => {
+      const nextDraft: WorkbenchDraft = {
         ...prev.draft,
         ...patch,
+        id: prev.draft.id ?? prev.activeDraftId ?? 'draft-1',
+        status: patch.status ?? prev.draft.status ?? 'draft',
         updatedAt: Date.now(),
-      },
-    }));
+      };
+      const existingDrafts =
+        prev.drafts && prev.drafts.length > 0
+          ? prev.drafts
+          : [{ ...prev.draft, id: nextDraft.id, status: nextDraft.status }];
+      const found = existingDrafts.some((d) => (d.id ?? 'draft-1') === nextDraft.id);
+      const nextDrafts = found
+        ? existingDrafts.map((d) =>
+            (d.id ?? 'draft-1') === nextDraft.id ? nextDraft : d
+          )
+        : [nextDraft, ...existingDrafts];
+      return {
+        ...prev,
+        draft: nextDraft,
+        drafts: nextDrafts,
+        activeDraftId: nextDraft.id,
+      };
+    });
+  }, []);
+
+  const handleSelectDraft = useCallback((draftId: string) => {
+    setState((prev) => {
+      const existingDrafts = prev.drafts ?? [
+        { ...prev.draft, id: prev.draft.id ?? 'draft-1', status: prev.draft.status ?? 'draft' },
+      ];
+      const target = existingDrafts.find((d) => (d.id ?? 'draft-1') === draftId);
+      if (!target) return prev;
+      return {
+        ...prev,
+        draft: target,
+        activeDraftId: draftId,
+      };
+    });
+  }, []);
+
+  const handleCreateDraft = useCallback(() => {
+    setState((prev) => {
+      const newId = `draft-${Date.now()}`;
+      const newDraft: WorkbenchDraft = {
+        id: newId,
+        title: '',
+        content: '',
+        focalNoteId: null,
+        status: 'draft',
+        updatedAt: Date.now(),
+      };
+      const existingDrafts = prev.drafts ?? [
+        { ...prev.draft, id: prev.draft.id ?? 'draft-1', status: prev.draft.status ?? 'draft' },
+      ];
+      return {
+        ...prev,
+        draft: newDraft,
+        drafts: [newDraft, ...existingDrafts],
+        activeDraftId: newId,
+      };
+    });
   }, []);
 
   const handleSaveDraftAsCard = useCallback(() => {
@@ -572,6 +627,23 @@ export default function App() {
       ...createDefaultState(),
       activeView: prev.activeView,
       settings: prev.settings,
+    }));
+  }, []);
+
+  const handleClearAllNotes = useCallback(() => {
+    setState((prev) => ({
+      ...prev,
+      notes: [],
+      noteOrder: [],
+      selectedNoteId: null,
+      draft: {
+        title: '',
+        content: '',
+        focalNoteId: null,
+        updatedAt: Date.now(),
+      },
+      slipboxFilter: 'all',
+      rolodexFilter: 'all',
     }));
   }, []);
 
@@ -1046,7 +1118,11 @@ export default function App() {
                   notes={state.notes}
                   noteOrder={state.noteOrder}
                   draft={state.draft}
+                  drafts={state.drafts}
+                  activeDraftId={state.activeDraftId}
                   onUpdateDraft={handleUpdateDraft}
+                  onSelectDraft={handleSelectDraft}
+                  onCreateDraft={handleCreateDraft}
                   onSaveDraftAsCard={handleSaveDraftAsCard}
                   onInspectNoteInSlipBox={handleInspectNoteFromWorkbench}
                   showPrintGuides={showPrintGuides}
@@ -1163,6 +1239,7 @@ export default function App() {
           onImportData={handleImportData}
           onRestoreBackup={(backup) => handleImportData(backup, 'replace')}
           onResetDemoData={handleResetDemoData}
+          onClearAllNotes={handleClearAllNotes}
           onOpenPrintModal={handleOpenPrintFromArchive}
         />
 
