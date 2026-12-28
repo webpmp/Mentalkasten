@@ -597,7 +597,7 @@ export const NamingHelpSheet: React.FC<NamingHelpSheetProps> = ({
                     </h3>
 
                     <div className="rounded-2xl bg-[var(--surface-muted)]/40 divide-y divide-[var(--border)]/50 overflow-hidden">
-                      <div className="hidden sm:grid sm:grid-cols-3 gap-3 px-4 py-2.5 text-xs font-semibold text-[var(--text-secondary)] border-b border-[var(--border)]/60">
+                      <div className="hidden sm:grid sm:grid-cols-[120px_minmax(0,1.5fr)_minmax(0,1fr)] gap-3 px-4 py-2.5 text-xs font-semibold text-[var(--text-secondary)] border-b border-[var(--border)]/60">
                         <span>Note Type</span>
                         <span>Template</span>
                         <span>Examples</span>
@@ -606,13 +606,13 @@ export const NamingHelpSheet: React.FC<NamingHelpSheetProps> = ({
                       {NAMING_TEMPLATES.map((row) => (
                         <div
                           key={row.type}
-                          className="grid grid-cols-1 sm:grid-cols-3 gap-1.5 sm:gap-3 px-4 py-3 text-sm items-start"
+                          className="grid grid-cols-1 sm:grid-cols-[120px_minmax(0,1.5fr)_minmax(0,1fr)] gap-1.5 sm:gap-3 px-4 py-3 text-sm items-start"
                         >
                           <div className="font-medium text-[var(--text-primary)]">
                             {row.type}
                           </div>
                           <div className="min-w-0">
-                            <code className="font-mono text-[12.5px] text-[var(--text-primary)] bg-[var(--surface)] px-2 py-0.5 rounded-md inline-block leading-relaxed break-words max-w-full">
+                            <code className="font-mono text-[12.5px] text-[var(--text-primary)] bg-[var(--surface)] px-2 py-0.5 rounded-md inline-block leading-relaxed break-words sm:whitespace-nowrap max-w-full">
                               {row.template}
                             </code>
                           </div>
@@ -734,7 +734,7 @@ export const NamingHelpSheet: React.FC<NamingHelpSheetProps> = ({
                       <span className="font-medium text-[var(--text-primary)]">
                         Meaning over count:
                       </span>{' '}
-                      Link only when there is a clear relationship (supports, disagrees, extends, or relates).
+                      Link only when there is a clear relationship (related, supports, disagrees, or structure).
                     </li>
                   </ul>
                 </section>
