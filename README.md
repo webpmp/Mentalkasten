@@ -88,7 +88,7 @@ npm run dev
 ```
 ## Contributing
 
-Contributions, bug reports, and UI/UX refinements are welcome. Feel free to open an issue or submit a pull request.
+Contributions, bug reports, and UI/UX refinements are welcome. Feel free to open an issue, submit a pull request, or [send feedback](https://forms.gle/89mGoMZobd4G8vwF6).
 
 ## License
 

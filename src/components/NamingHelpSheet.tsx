@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'framer-motion';
-import { IconX } from '@tabler/icons-react';
+import { IconExternalLink, IconX } from '@tabler/icons-react';
 
 interface NamingHelpSheetProps {
   isOpen: boolean;
@@ -739,6 +739,19 @@ export const NamingHelpSheet: React.FC<NamingHelpSheetProps> = ({
                   </ul>
                 </section>
               )}
+            </div>
+
+            {/* Subtle Footer */}
+            <div className="shrink-0 px-6 sm:px-7 py-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] border-t border-[var(--border)]/50 flex items-center justify-end">
+              <a
+                href="https://forms.gle/89mGoMZobd4G8vwF6"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors"
+              >
+                <span>Send feedback</span>
+                <IconExternalLink className="w-3.5 h-3.5" stroke={1.75} aria-hidden="true" />
+              </a>
             </div>
           </motion.div>
         </div>
