@@ -20,7 +20,7 @@ import {
 } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import {
-  IconArchive,
+  IconBooks,
   IconArrowsSort,
   IconGripVertical,
   IconPlus,
@@ -662,7 +662,7 @@ export const SlipBoxView: React.FC<SlipBoxViewProps> = ({
                 : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
             }`}
           >
-            <IconArchive className="w-3.5 h-3.5 md:w-4 md:h-4" stroke={1.75} aria-hidden="true" />
+            <IconBooks className="w-3.5 h-3.5 md:w-4 md:h-4" stroke={1.75} aria-hidden="true" />
             <span className="font-mono text-[11px] md:text-xs tabular-nums">{formatCompactCount(counts.archived)}</span>
           </button>
         </div>

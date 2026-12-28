@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import {
   IconAlertTriangle,
-  IconArchive,
+  IconBooks,
   IconArrowDownLeft,
   IconArrowUpRight,
   IconBook,
@@ -1101,7 +1101,7 @@ export const NoteCardEditor: React.FC<NoteCardEditorProps> = ({
                       </>
                     ) : (
                       <>
-                        <IconArchive
+                        <IconBooks
                           className="w-4 h-4 text-[var(--text-secondary)] shrink-0"
                           stroke={1.75}
                           aria-hidden="true"
