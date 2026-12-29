@@ -4,13 +4,21 @@
 
 # Mentalkasten
 
-A tactile, local-first Zettelkasten PKM app for mobile, tablet, and desktop browsers—built around physical index-card metaphors and Apple Pencil support.
+A tactile, local-first Zettelkasten PKM app for mobile, tablet, and desktop browsers, built around physical index-card metaphors and Apple Pencil support.
 
-![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)
-![React](https://img.shields.io/badge/React-18+-61DAFB?logo=react&logoColor=black)
-![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-38B2AC?logo=tailwind-css&logoColor=white)
-![Tabler Icons](https://img.shields.io/badge/Icons-Tabler-206BC4)
-
+<p align="center">
+  <img src="https://img.shields.io/badge/License-MIT-blue.svg" alt="License: MIT" />
+  <img src="https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black" alt="React 19" />
+  <img src="https://img.shields.io/badge/Tailwind_CSS-38B2AC?logo=tailwind-css&logoColor=white" alt="Tailwind CSS" />
+  <img src="https://img.shields.io/badge/Icons-Tabler-206BC4" alt="Tabler Icons" />
+  <br>
+  <a href="https://github.com/webpmp/Mentalkasten/actions/workflows/ci.yml">
+    <img src="https://github.com/webpmp/Mentalkasten/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI" />
+  </a>
+  <a href="https://github.com/webpmp/Mentalkasten/actions/workflows/deploy.yml">
+    <img src="https://github.com/webpmp/Mentalkasten/actions/workflows/deploy.yml/badge.svg?branch=main" alt="Deploy to GitHub Pages" />
+  </a>
+</p>
 <p align="center">
   <img src="docs/screenshots/slip-box.png" alt="Mentalkasten Slip Box View" width="24%" />
   <img src="docs/screenshots/workbench.png" alt="Mentalkasten Workbench View" width="24%" />
