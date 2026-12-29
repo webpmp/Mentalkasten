@@ -6,7 +6,7 @@ import {defineConfig} from 'vite';
 
 export default defineConfig(() => {
   return {
-    base: '/Mentalkasten/',
+    base: '/MentalKasten/',
     plugins: [
       react(),
       tailwindcss(),
