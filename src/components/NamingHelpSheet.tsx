@@ -691,6 +691,37 @@ export const NamingHelpSheet: React.FC<NamingHelpSheetProps> = ({
                       </li>
                     </ul>
                   </section>
+
+                  <section className="space-y-3" aria-label="Distilling notes">
+                    <h3 className="text-sm font-semibold text-[var(--text-secondary)]">
+                      Distilling Notes
+                    </h3>
+
+                    <ul className="rounded-2xl bg-[var(--surface-muted)]/40 divide-y divide-[var(--border)]/50 overflow-hidden text-[15px] leading-relaxed">
+                      <li className="px-4 sm:px-5 py-3.5 text-[var(--text-secondary)]">
+                        <span className="font-medium text-[var(--text-primary)]">Fleeting:</span>{' '}
+                        Quick, raw thoughts captured on the fly.
+                      </li>
+                      <li className="px-4 sm:px-5 py-3.5 text-[var(--text-secondary)]">
+                        <span className="font-medium text-[var(--text-primary)]">Literature:</span>{' '}
+                        Notes and citations from a specific source (e.g.,{' '}
+                        <code className="font-mono text-[13px] bg-[var(--surface)] px-1.5 py-0.5 rounded-md text-[var(--text-primary)]">
+                          @Ahrens2017
+                        </code>
+                        ).
+                      </li>
+                      <li className="px-4 sm:px-5 py-3.5 text-[var(--text-secondary)]">
+                        <span className="font-medium text-[var(--text-primary)]">Permanent:</span>{' '}
+                        Refined, standalone ideas written in your own words for long-term linking.
+                      </li>
+                      <li className="px-4 sm:px-5 py-3.5 text-[var(--text-secondary)]">
+                        <span className="font-medium text-[var(--text-primary)]">
+                          Distill to Permanent:
+                        </span>{' '}
+                        One-tap shortcut in the card menu to promote a Fleeting or Literature note into a Permanent note once you&apos;ve polished the idea—no duplicating or deleting, it just updates the card&apos;s type.
+                      </li>
+                    </ul>
+                  </section>
                 </div>
               )}
 
