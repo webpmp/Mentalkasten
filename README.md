@@ -44,3 +44,7 @@ A tactile, local-first Zettelkasten PKM app for mobile, tablet, and desktop brow
 - **Customizable IDs & Tags:** Supports **Timestamp**, **Sequential**, **Prefixed Sequential**, or **Folgezettel** IDs (with opt-in migration that rewrites existing `[[wiki-links]]`), plus a global tag manager for renaming, merging, and deleting tags.
 - **Backup & Restore:** Client-side **Google Drive Sync** (OAuth 2.0 `drive.file` scope) automatically backs up both your **Slip Box notes** (`notes/`) and **Workbench drafts** (including archived drafts in `archive/`) as Markdown files and JSON snapshots, plus optional Markdown `.zip` archives. See [`GOOGLE_DRIVE_SETUP.md`](GOOGLE_DRIVE_SETUP.md) for setup details.
 
+---
+
+Found a bug or have an idea? [Report an issue](https://github.com/webpmp/Mentalkasten/issues/new?template=bug_report.yml) or [request a feature](https://github.com/webpmp/Mentalkasten/issues/new?template=feature_request.yml).
+

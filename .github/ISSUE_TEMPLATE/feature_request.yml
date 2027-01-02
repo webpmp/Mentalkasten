@@ -1,0 +1,49 @@
+name: Feature Request
+description: Suggest a new feature or improvement for Mentalkasten.
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Have an idea to make **Mentalkasten** better? Share it below!
+
+  - type: dropdown
+    id: feature
+    attributes:
+      label: Feature Area
+      description: Which part of Mentalkasten does this relate to?
+      options:
+        - Rolodex
+        - Slip Box
+        - Workbench
+        - Sketch Canvas
+        - Tagging
+        - Backup & Restore
+        - Other
+    validations:
+      required: true
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or Motivation
+      description: What workflow or pain point would this solve?
+      placeholder: I'm trying to ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed Solution
+      description: Describe the feature or change you'd like to see.
+      placeholder: It would be helpful if ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives or Additional Context
+      description: Any workarounds, examples, or extra notes.
