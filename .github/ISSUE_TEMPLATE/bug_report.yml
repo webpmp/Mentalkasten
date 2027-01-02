@@ -1,0 +1,57 @@
+name: Bug Report
+description: Report a bug or issue with Mentalkasten.
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting an issue with **Mentalkasten**! Please fill out the details below so we can reproduce and fix it.
+
+  - type: dropdown
+    id: feature
+    attributes:
+      label: Feature
+      description: Which feature did you have an issue with?
+      options:
+        - Rolodex
+        - Slip Box
+        - Workbench
+        - Sketch Canvas
+        - Tagging
+        - Backup & Restore
+        - Other
+    validations:
+      required: true
+
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: A clear and concise description of the issue.
+      placeholder: Describe what you ran into...
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to Reproduce
+      description: If applicable, list the steps to reproduce the issue.
+      placeholder: |
+        1. Open ...
+        2. Click ...
+        3. See error
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected Behavior
+      description: What did you expect to happen?
+
+  - type: input
+    id: environment
+    attributes:
+      label: Device & Browser
+      description: e.g., iPad Pro (Safari + Apple Pencil), MacBook (Chrome), iPhone (Safari)
+      placeholder: Device, OS, and browser
